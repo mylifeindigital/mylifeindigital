@@ -4,6 +4,12 @@ All notable changes to the web app will be documented in this file.
 
 
 
+## 0.14.2 — 2026-12-05
+
+### Changed
+
+- **A post needs only a title and a date** (#85). `author` is no longer required on posts, so a short dated note with a few lines of text passes the content checks with no warning. An author, when given, must still not be blank. A post without a hero image already rendered cleanly, and still does. Existing posts are unchanged.
+
 ## 0.14.1 — 2026-10-10
 
 ### Fixed
