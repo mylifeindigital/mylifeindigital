@@ -53,9 +53,12 @@ export const baseContentSchema: ContentSchema = {
 };
 
 export const contentValidationSchemas: Record<string, ContentSchema> = {
+    // A post is a short dated note: a title and a date are all it needs (#85).
+    // Everything else (author, hero image, tags, idea/verdict) is optional;
+    // an author, when given, must still be a real name and not blank.
     posts: extend(baseContentSchema, {
         date: { required: true, type: 'date' },
-        author: { required: true, type: 'string', nonEmpty: true },
+        author: { type: 'string', nonEmpty: true },
     }),
     'technical-sessions': extend(baseContentSchema, {
         date: { required: true, type: 'date' },

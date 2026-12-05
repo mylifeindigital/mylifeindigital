@@ -40,11 +40,19 @@ describe('required fields', () => {
         assert.deepEqual([...issues], []);
     });
 
+    it('accepts a post with only a title and a date', async () => {
+        // #85: a post is a short dated note. No author, hero or tags needed.
+        const { outcome, issues } = await validate(frontmatter(['title: A Note', 'date: 2026-12-05']));
+
+        assert.equal(outcome.status, 'ok');
+        assert.deepEqual([...issues], []);
+    });
+
     it('reports a field the container requires but the base does not', async () => {
-        const { issues } = await validate(frontmatter(['title: A Post', 'date: 2026-08-09']));
+        const { issues } = await validate(frontmatter(['title: A Post', 'author: Fred']));
 
         assert.equal(issues.length, 1);
-        assert.equal(issues[0].field, 'author');
+        assert.equal(issues[0].field, 'date');
         assert.equal(issues[0].rule, 'required');
         assert.equal(issues[0].container, 'posts');
     });
@@ -68,7 +76,7 @@ describe('required fields', () => {
 
         assert.deepEqual(
             issues.map(issue => issue.field).sort(),
-            ['author', 'date', 'title']
+            ['date', 'title']
         );
     });
 });
@@ -173,7 +181,7 @@ describe('issue accumulation', () => {
         await pipeline.process(frontmatter(['title: One']), 'posts/one.md', 'one', 'posts');
         await pipeline.process(frontmatter(['title: Two']), 'posts/two.md', 'two', 'posts');
 
-        assert.equal(processor.issues.length, 4, 'two items, each missing date and author');
+        assert.equal(processor.issues.length, 2, 'two items, each missing a date');
         assert.deepEqual(
             [...new Set(processor.issues.map(i => i.filePath))],
             ['posts/one.md', 'posts/two.md']
@@ -181,9 +189,9 @@ describe('issue accumulation', () => {
     });
 
     it('also records a readable line on the context warnings', async () => {
-        const { outcome } = await validate(frontmatter(['title: A Post', 'date: 2026-08-09']));
+        const { outcome } = await validate(frontmatter(['title: A Post', 'author: Fred']));
 
         assert.equal(outcome.warnings.length, 1);
-        assert.match(outcome.warnings[0], /^\[ValidationProcessor\] author:/);
+        assert.match(outcome.warnings[0], /^\[ValidationProcessor\] date:/);
     });
 });
