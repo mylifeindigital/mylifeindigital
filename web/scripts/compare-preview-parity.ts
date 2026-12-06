@@ -57,13 +57,6 @@ const fixtures: Fixture[] = [
         kind: 'standalone',
     },
     {
-        label: 'Technical session',
-        relativePath: 'content/technical-sessions/2025-11-w4-typescript.md',
-        slug: '2025-11-w4-typescript',
-        section: 'technical-sessions',
-        kind: 'listed',
-    },
-    {
         label: 'Post',
         relativePath: 'content/posts/building-intentionally-small.md',
         slug: 'building-intentionally-small',

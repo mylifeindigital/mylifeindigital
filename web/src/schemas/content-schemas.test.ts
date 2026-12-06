@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { contentSchemas, getSchemaForContent, getSchemaForSection } from './content-schemas.js';
-import { getLayoutComponent, layouts } from '../components/layouts/index.js';
+import { getLayoutComponent } from '../components/layouts/index.js';
 import { ArticleLayout } from '../components/layouts/ArticleLayout.js';
 
 describe('getSchemaForSection', () => {
@@ -41,17 +41,13 @@ describe('getSchemaForSection', () => {
 });
 
 describe('getSchemaForContent', () => {
-    it('honours a frontmatter layout override', () => {
-        assert.equal(getSchemaForContent('posts', 'technical-sessions').layout, 'technical-session');
-    });
-
     it('ignores an override that names no known schema', () => {
-        assert.deepEqual(getSchemaForContent('technical-sessions', 'nonsense'), contentSchemas['technical-sessions']);
+        assert.deepEqual(getSchemaForContent('posts', 'nonsense'), contentSchemas['posts']);
     });
 
     it('ignores an empty override rather than treating it as a choice', () => {
-        assert.deepEqual(getSchemaForContent('technical-sessions', ''), contentSchemas['technical-sessions']);
-        assert.deepEqual(getSchemaForContent('technical-sessions', undefined), contentSchemas['technical-sessions']);
+        assert.deepEqual(getSchemaForContent('posts', ''), contentSchemas['posts']);
+        assert.deepEqual(getSchemaForContent('posts', undefined), contentSchemas['posts']);
     });
 
     it('does not let authored frontmatter reach Object.prototype', () => {
@@ -59,9 +55,9 @@ describe('getSchemaForContent', () => {
         // CR-023 this returned Object.prototype.toString as though it were a schema,
         // giving a `layout` of undefined and dropping the section's theme.
         for (const hostile of ['toString', 'constructor', 'valueOf', '__proto__']) {
-            const schema = getSchemaForContent('technical-sessions', hostile);
+            const schema = getSchemaForContent('posts', hostile);
 
-            assert.deepEqual(schema, contentSchemas['technical-sessions'], `override "${hostile}" must not resolve`);
+            assert.deepEqual(schema, contentSchemas['posts'], `override "${hostile}" must not resolve`);
             assert.equal(typeof schema.layout, 'string');
         }
     });
@@ -73,7 +69,6 @@ describe('getLayoutComponent', () => {
         // without a component here is a type error rather than a silent fallback --
         // but only while every member is actually exercised.
         assert.equal(getLayoutComponent(getSchemaForSection('posts')), ArticleLayout);
-        assert.equal(getLayoutComponent(getSchemaForSection('technical-sessions')), layouts['technical-session']);
     });
 
     it('falls back to the article layout for an unknown layout', () => {

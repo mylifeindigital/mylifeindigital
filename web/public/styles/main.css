@@ -944,11 +944,6 @@ pre code {
     color: var(--accent-purple);
 }
 
-.post-card-section.section-technical-sessions {
-    background: rgba(var(--accent-cyan-rgb), 0.2);
-    color: var(--accent-cyan);
-}
-
 .post-card-date {
     font-size: 0.8rem;
     color: var(--text-secondary);

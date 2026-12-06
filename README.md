@@ -34,7 +34,7 @@ The published site is assembled from two repositories (`CR-007`, `CR-020`):
 | Repository | Owns | Notes |
 | --- | --- | --- |
 | [`mylifeindigital`](https://github.com/mylifeindigital/mylifeindigital) (this one) | Application code, content pipeline, deployment, docs wiki | Public |
-| [`mylifeindigital.content`](https://github.com/mylifeindigital/mylifeindigital.content) | Publishable Markdown — `index.md`, `pages/`, `posts/`, `technical-sessions/` | Private |
+| [`mylifeindigital.content`](https://github.com/mylifeindigital/mylifeindigital.content) | Publishable Markdown — `index.md`, `pages/`, `posts/` | Private |
 
 Rule of thumb: everything you can **read** on the site lives in the content
 repository; everything that **turns it into a site** lives here. The
@@ -147,7 +147,7 @@ rather than silently building an empty site. `web/.env` is web-specific and is
 never consulted for the content path.
 
 `CONTENT_DIR` points at the directory that *contains* the section folders
-(`pages/`, `posts/`, `technical-sessions/`) and `index.md`. Relative values
+(`pages/`, `posts/`) and `index.md`. Relative values
 resolve against this repository's root.
 
 ---
@@ -178,7 +178,6 @@ directory — that is, into your `mylifeindigital.content` checkout:
 ```bash
 npm run new-content -- --type post --title "My New Post"
 npm run new-content -- --type about --title "About"
-npm run new-session
 npm run update-date                 # interactive picker over the content directory
 ```
 
@@ -258,20 +257,6 @@ Exploring:
 - Function calling
 - Agent orchestration
 - Structured output systems
-
----
-
-## ✅ Daily Session Template
-
-Each work session follows this structure:
-- What I built today
-- What I learned
-- What confused me
-- What I'll try next
-- Quick self-assessment (1–5)
-
-The session logs themselves are published writing and live in the content
-repository under `technical-sessions/`.
 
 ---
 

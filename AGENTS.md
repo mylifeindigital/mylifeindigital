@@ -11,7 +11,7 @@ This file is the canonical guide for coding agents working in this repository. T
 The site is assembled from two repositories (CR-007, CR-020):
 
 - `mylifeindigital` (this repository) - application code, content pipeline, deployment, docs wiki.
-- `mylifeindigital.content` - publishable Markdown (`index.md`, `pages/`, `posts/`, `technical-sessions/`).
+- `mylifeindigital.content` - publishable Markdown (`index.md`, `pages/`, `posts/`).
 
 `story-crafter` used to be a third, as the source of a `stories` section. CR-037 removed that section: the Golden Valley stories publish only through story-crafter's own reader at `stories.mylifeindigital.co.za`, and `/stories` here redirects there. Do not reintroduce a dependency on story-crafter without a change request.
 
@@ -22,7 +22,7 @@ Local work assumes sibling checkouts under one parent directory. A VS Code works
 - `web/` - Main Cloudflare Workers web app using Hono and TypeScript.
 - `content/` - Placeholder only (see `content/README.md`). Publishable Markdown lives in `mylifeindigital.content`, resolved through `CONTENT_DIR`. A leftover `stories/` folder inside it is output from the retired story sync. Delete it, because the section loader builds every directory it finds.
 - `experiments/` - Isolated technical explorations, including the `ts-core-utils` workspace.
-- `scripts/` - Root-level utilities such as session creation and date updates.
+- `scripts/` - Root-level utilities such as draft creation and date updates.
 - `docs/` - Git-backed LLM wiki for non-published repository knowledge, with raw sources in `docs/raw/` and maintained pages in `docs/wiki/`.
 - `change-requests/` - Read-only archive of the old `CR-xxx` change requests. New work is tracked in GitHub issues (see Issues and the Board).
 - `ideas/` - Technology ideas under exploration, one file per idea, explored in feedback rounds until parked, abandoned, or built (CR-038). Private thinking, not publishable content.
@@ -46,7 +46,6 @@ cd web && npm run build:posts
 
 # Content utilities
 npm run new-content -- --type post --title "My New Post"
-npm run new-session
 npm run update-date
 
 # Checks

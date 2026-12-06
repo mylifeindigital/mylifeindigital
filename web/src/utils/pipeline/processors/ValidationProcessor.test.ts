@@ -117,16 +117,6 @@ describe('field types', () => {
         assert.match(issues[0].message, /quoted "true" is a string/);
     });
 
-    it('reports an empty tag list on a technical session', async () => {
-        const { issues } = await validate(
-            frontmatter(['title: A Session', 'date: 2026-08-09', 'tags:']),
-            'technical-sessions'
-        );
-
-        assert.equal(issues.length, 1);
-        assert.equal(issues[0].field, 'tags');
-    });
-
     it('reports a blank string as empty', async () => {
         const { issues } = await validate(
             frontmatter(['title: A Post', 'date: 2026-08-09', 'author: "   "'])

@@ -44,10 +44,6 @@ describe('schema composition', () => {
 describe('schema lookup', () => {
     it('returns the declared schema for a known container', () => {
         assert.equal(getValidationSchema('posts'), contentValidationSchemas.posts);
-        assert.equal(
-            getValidationSchema('technical-sessions'),
-            contentValidationSchemas['technical-sessions']
-        );
     });
 
     it('falls back to the base alone for an undeclared container', () => {
@@ -83,7 +79,7 @@ describe('the base schema itself', () => {
     });
 
     it('declares no description rule anywhere', () => {
-        // No post or technical session has ever carried one and nothing renders
+        // No post has ever carried one and nothing renders
         // it, so requiring it would warn on every item forever.
         const schemas = [baseContentSchema, ...Object.values(contentValidationSchemas)];
         for (const schema of schemas) {
