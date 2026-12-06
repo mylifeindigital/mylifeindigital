@@ -6,7 +6,7 @@
  * content items can override via frontmatter.
  */
 
-export type DisplayLayout = 'article' | 'technical-session';
+export type DisplayLayout = 'article';
 
 export interface DisplaySchema {
   /** The layout component to use */
@@ -18,11 +18,7 @@ export interface DisplaySchema {
   /** Show author name */
   showAuthor: boolean;
   /** Header style variant */
-  headerStyle: 'minimal' | 'full' | 'structured';
-  /** For technical sessions: extract and render sections separately */
-  extractSections?: boolean;
-  /** Section heading icons (for structured layouts) */
-  sectionIcons?: Record<string, string>;
+  headerStyle: 'minimal' | 'full';
   /**
    * Theme this section renders under, emitted as `data-theme` on `<body>` and
    * resolved in `main.css`. Unset means the default treatment; a section opts
@@ -42,25 +38,6 @@ export const contentSchemas: Record<string, DisplaySchema> = {
     showAuthor: true,
     headerStyle: 'minimal',
   },
-  'technical-sessions': {
-    layout: 'technical-session',
-    showTags: true,
-    showDate: true,
-    showAuthor: false,
-    headerStyle: 'structured',
-    extractSections: true,
-    sectionIcons: {
-      'Focus Area': '🎯',
-      'Objective for Today': '🎯',
-      'What I Actually Built / Did': '🛠️',
-      'What I Learned': '🧠',
-      'What Challenged or Confused Me': '😕',
-      "What I'd Do Differently": '🔁',
-      'Next Session Plan': '▶️',
-      'Energy & Focus Check': '⚡',
-      'Quick Reflection': '💬',
-    }
-  }
 };
 
 /**

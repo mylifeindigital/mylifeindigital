@@ -11,7 +11,6 @@ function getGradientColors(section: string, slug: string): { from: string; to: s
     // Use section to determine gradient direction/style
     const gradients: Record<string, { from: string; to: string }> = {
         'posts': { from: '#7c3aed', to: '#00d4ff' },
-        'technical-sessions': { from: '#00d4ff', to: '#06b6d4' },
     };
     
     return gradients[section] || { from: '#7c3aed', to: '#00d4ff' };
@@ -52,15 +51,9 @@ export function PostCard({ item }: PostCardProps) {
                             style={`background: linear-gradient(135deg, ${gradientColors.from} 0%, ${gradientColors.to} 100%);`}
                         >
                             <span class="post-card-fallback-icon">
-                                {section === 'technical-sessions' ? (
-                                    <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor" opacity="0.3">
-                                        <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>
-                                    </svg>
-                                ) : (
-                                    <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor" opacity="0.3">
-                                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
-                                    </svg>
-                                )}
+                                <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor" opacity="0.3">
+                                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                                </svg>
                             </span>
                         </div>
                     )}

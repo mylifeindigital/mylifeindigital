@@ -21,7 +21,7 @@ import * as path from "node:path";
  * from it would produce an empty site.
  *
  * `CONTENT_DIR` points at the directory that directly contains the section
- * folders (`pages/`, `posts/`, `technical-sessions/`) and `index.md`, e.g.:
+ * folders (`pages/`, `posts/`) and `index.md`, e.g.:
  *
  *   CONTENT_DIR=../mylifeindigital.content/content
  *

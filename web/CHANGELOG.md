@@ -4,6 +4,16 @@ All notable changes to the web app will be documented in this file.
 
 
 
+## 0.15.0 — 2026-12-06
+
+### Removed
+
+- **The technical sessions** (#81). The nine sessions left the content repository in `mylifeindigital/mylifeindigital.content` (they stay in its git history). Removed `TechnicalSessionLayout`, the `technical-session` layout and its display and validation schemas (with the `structured` header style, `extractSections` and `sectionIcons` that only it used), the section's card gradient, icon and badge colour, `npm run new-session` with `scripts/new-session.ts` and its template, and the session fixture in the preview scripts.
+
+### Changed
+
+- **`/technical-sessions` and everything under it redirect home** with a `301`, so old links still land somewhere, the same way `/stories` does.
+
 ## 0.14.2 — 2026-12-05
 
 ### Changed

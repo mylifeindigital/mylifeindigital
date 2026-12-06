@@ -42,14 +42,19 @@ const STORY_READER_URL = 'https://stories.mylifeindigital.co.za/';
 app.get('/stories', (c) => c.redirect(STORY_READER_URL, 301));
 app.get('/stories/*', (c) => c.redirect(STORY_READER_URL, 301));
 
-// Section listing route (e.g., /posts, /technical-sessions)
+// The technical sessions were removed (#81). Old links go to the home page.
+// Registered before /:section for the same reason as /stories above.
+app.get('/technical-sessions', (c) => c.redirect('/', 301));
+app.get('/technical-sessions/*', (c) => c.redirect('/', 301));
+
+// Section listing route (e.g., /posts)
 app.get('/:section', (c) => {
     const section = c.req.param('section');
     const page = sectionRoute(section, getConfig(c.env));
     return page ? c.render(page) : c.notFound();
 });
 
-// Individual content item route (e.g., /posts/my-article, /technical-sessions/week-01)
+// Individual content item route (e.g., /posts/my-article)
 app.get('/:section/:slug', (c) => {
     const section = c.req.param('section');
     const slug = c.req.param('slug');
