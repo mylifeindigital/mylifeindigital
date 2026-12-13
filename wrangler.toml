@@ -4,6 +4,9 @@ compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 
 workers_dev = false
+# Preview URLs for uploaded, undeployed versions (#98). Production stays on the
+# custom domain only; previews live on workers.dev and send noindex.
+preview_urls = true
 
 # Route traffic from your custom domain to this worker
 routes = [

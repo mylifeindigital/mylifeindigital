@@ -7,9 +7,13 @@ import { contentItemRoute } from './routes/[section]/[slug].js';
 import { statusRoute } from './routes/status.js';
 import { notFoundRoute } from './routes/not-found.js';
 import { type Env, getConfig } from './config.js';
+import { noindexOffProduction } from './middleware/noindex.js';
 
 // Create app with environment bindings type
 const app = new Hono<{ Bindings: Env }>();
+
+// Preview versions on *.workers.dev stay out of search results (#98)
+app.use('*', noindexOffProduction);
 
 // Use JSX renderer middleware
 app.use('*', jsxRenderer());

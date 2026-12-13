@@ -36,6 +36,19 @@ repository at its tip, so the deployed result still reflects every merge.
 Every run writes a **Production deployment** table to its workflow summary with the resolved
 commit of both repositories and the triggering event. It is the input for any rollback.
 
+## Previews (not deployments)
+
+`.github/workflows/preview.yml` (#98) builds the site with a content pull request's
+Markdown and runs `wrangler versions upload`. That uploads a Worker *version* and never
+deploys it: production keeps serving whatever `deploy.yml` last shipped. The version
+answers only on its own preview URL on `workers.dev`, which sends `X-Robots-Tag: noindex`.
+The content repository's `preview.yml` requests the run (`repository_dispatch`,
+`preview-content`), waits for it, and comments the URL on the pull request. Previews are
+public to anyone with the link; there is deliberately no Cloudflare Access in front of them.
+
+If a preview fails, the content pull request just gets no link. Nothing about production
+changes, and the merge still deploys normally.
+
 ## What is live, and what happened
 
 Two surfaces, and they answer different questions. Confusing them is how a rollback gets
