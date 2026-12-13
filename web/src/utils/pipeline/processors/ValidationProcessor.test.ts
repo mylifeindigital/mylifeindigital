@@ -127,6 +127,33 @@ describe('field types', () => {
     });
 });
 
+describe('verdict (#77)', () => {
+    it('accepts each of the Ideas doc verdict words, with a reason', async () => {
+        for (const word of ['yes', 'no', 'later', 'done']) {
+            const { issues } = await validate(
+                frontmatter([...validPost, `verdict: ${word}`, 'why: It worked.'])
+            );
+            assert.deepEqual([...issues], [], word);
+        }
+    });
+
+    it('reports an unknown verdict and names the allowed words', async () => {
+        const { issues } = await validate(frontmatter([...validPost, 'verdict: Shipped']));
+
+        assert.equal(issues.length, 1);
+        assert.equal(issues[0].field, 'verdict');
+        assert.equal(issues[0].rule, 'oneOf');
+        assert.match(issues[0].message, /yes, no, later, done/);
+    });
+
+    it('reports a blank reason', async () => {
+        const { issues } = await validate(frontmatter([...validPost, 'verdict: no', 'why: " "']));
+
+        assert.equal(issues.length, 1);
+        assert.equal(issues[0].field, 'why');
+    });
+});
+
 describe('ordering guarantees', () => {
     it('never validates a draft', async () => {
         // A draft is unfinished by definition. DraftFilterProcessor runs first

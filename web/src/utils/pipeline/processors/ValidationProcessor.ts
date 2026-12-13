@@ -119,6 +119,10 @@ export class ValidationProcessor implements MarkdownProcessor {
             return issue('nonEmpty', 'must not be empty');
         }
 
+        if (rule.oneOf && !(typeof value === 'string' && rule.oneOf.includes(value))) {
+            return issue('oneOf', `must be one of ${rule.oneOf.join(', ')}, got "${String(value)}"`);
+        }
+
         return null;
     }
 

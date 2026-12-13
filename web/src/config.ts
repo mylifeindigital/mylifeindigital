@@ -39,7 +39,7 @@ export function getConfig(env: Env): AppConfig {
     return {
         siteTitle: env.SITE_TITLE || 'Markdown Blog',
         heroTitle: env.HERO_TITLE || 'Welcome to',
-        heroSubtitle: env.HERO_SUBTITLE || 'Exploring ideas, code, and the connections between them.',
+        heroSubtitle: env.HERO_SUBTITLE || 'A personal record of chipping away at ideas with technology.',
         socialLinks: {
             github: env.GITHUB_URL,
             twitter: env.TWITTER_URL,

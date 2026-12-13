@@ -71,23 +71,24 @@ Or use `.dev.vars` for local development secrets.
 
 ## Adding Posts
 
-1. Create a new `.md` file in the repo-root `/content/posts` directory
-2. Add frontmatter at the top:
+1. Create a new `.md` file in `posts/` of the content repository (`mylifeindigital.content`)
+2. Add frontmatter at the top. Only `title` and `date` are required:
 
 ```markdown
 ---
 title: "My Post Title"
 date: "2024-01-15"
-author: "Your Name"
-description: "A brief description"
-tags: ["tag1", "tag2"]
+verdict: no            # optional: yes, no, later or done (the Ideas doc's words)
+why: "One line on why" # optional: shown next to the verdict
 ---
 
 Your markdown content here...
 ```
 
+`author`, `tags` and a hero `image` are optional too. A post with a `verdict` shows a small badge on its card and its page; any other word is reported by the content checks and not shown.
+
 3. From `/web`, rebuild posts: `npm run build:posts`
-4. The post will appear on the home page
+4. The post will appear in Recent notes on the home page, newest first
 5. Access it at `/posts/your-filename` (without the `.md` extension)
 
 **Note:** Posts are embedded at build time. After adding or modifying posts, run `npm run build:posts` to see the change locally. The deployment workflow runs the same step, so production picks it up on merge.

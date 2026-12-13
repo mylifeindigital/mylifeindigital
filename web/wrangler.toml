@@ -19,7 +19,7 @@ directory = "./public"
 [vars]
 SITE_TITLE = "My Life In Digital"
 HERO_TITLE = "Welcome to"
-HERO_SUBTITLE = 'Exploring ideas, code, and the connecting bits between them.'
+HERO_SUBTITLE = 'A personal record of chipping away at ideas with technology.'
 GITHUB_URL = "https://github.com/mylifeindigital"
 TWITTER_URL = "https://x.com/digitalthreadza"
 LINKEDIN_URL = "https://www.linkedin.com/in/fredrikerasmus"
