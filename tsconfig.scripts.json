@@ -1,0 +1,12 @@
+{
+  // Build-time scripts: scripts/** (the content build, its helpers and their
+  // tests). They run on Node under tsx, so this program admits Node's types on
+  // top of the Worker program it extends.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types", "node"],
+    "noEmit": true
+  },
+  "include": ["scripts/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

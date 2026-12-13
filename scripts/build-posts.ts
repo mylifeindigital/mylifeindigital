@@ -16,7 +16,6 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, statSync, appendFileSync } from 'fs';
 import { join, dirname, extname, basename, relative } from 'path';
 import { fileURLToPath } from 'url';
-import { config as dotenvConfig } from 'dotenv';
 
 import {
     MarkdownProcessingPipeline,
@@ -33,18 +32,13 @@ import {
     ExcludeProcessor,
 } from './processors/index.js';
 import type { ContentItem, Section, SiteContent } from '../src/utils/markdown.js';
-import { resolveContentDir, describeContentDirSource } from '../../scripts/content/content-dir.js';
+import { resolveContentDir, describeContentDirSource } from './content/content-dir.js';
 import type { BuildInfo } from '../src/utils/build-info.js';
 import { buildStampFor, renderBuildData } from './utils/build-stamp.js';
 
-// Capture CONTENT_DIR from the real environment BEFORE dotenv loads web/.env,
-// so web/.env can never become a competing source for the content path (CR-021;
-// the repository-root .env is the canonical local content-tooling config and is
-// read by resolveContentDir itself).
+// CONTENT_DIR from the real environment wins; otherwise resolveContentDir reads
+// it from the repository-root .env itself (CR-021).
 const contentDirFromEnvironment = process.env.CONTENT_DIR;
-
-// Load environment variables from .env file
-dotenvConfig();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -377,8 +371,8 @@ function generateBuildDataFile(
     outputPath: string,
     issues: readonly ValidationIssue[]
 ): BuildInfo {
-    const webDirectory = join(__dirname, '..');
-    const info = buildStampFor(webDirectory, contentDir, process.env, issues);
+    const repositoryRoot = join(__dirname, '..');
+    const info = buildStampFor(repositoryRoot, contentDir, process.env, issues);
 
     writeFileSync(outputPath, renderBuildData(info), 'utf-8');
 
@@ -387,7 +381,7 @@ function generateBuildDataFile(
 
 // Main execution
 async function main(): Promise<void> {
-    const repositoryRoot = join(__dirname, '../..');
+    const repositoryRoot = join(__dirname, '..');
     const resolution = resolveContentDir({
         repositoryRoot,
         env: { CONTENT_DIR: contentDirFromEnvironment },

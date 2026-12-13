@@ -78,7 +78,7 @@ export const contentValidationSchemas: Record<string, ContentSchema> = {
         author: { type: 'string', nonEmpty: true },
     }),
     // `description` is deliberately absent everywhere: no post has ever
-    // carried one, and nothing in web/src renders it. Requiring
+    // carried one, and nothing in src/ renders it. Requiring
     // a field the site ignores would warn on every item forever.
 };
 

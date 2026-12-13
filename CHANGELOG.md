@@ -1,382 +1,463 @@
 # Changelog
 
-Repository-level changes for `mylifeindigital`. Web app release changes are tracked separately in `web/CHANGELOG.md`.
+All notable changes to My Life In Digital: the site, its build and deployment, and the repository around them.
 
-## 2026-12-13
+
+
+## 0.17.0 — 2026-12-13
+
+### Changed
+
+- **One package at the root** (#82). The site moved out of `web/`: `src/`, `public/`, `wrangler.toml` and the build (`scripts/build-posts.ts` with its processors and helpers, next to `scripts/content/content-dir.ts`) now sit at the repository root, with one `package.json` and no npm workspaces. Nothing changes for visitors; the Worker name, routes and assets are the same.
+- **Commands run from the root**: `npm run dev`, `npm run build:posts`, `npm test` (all tests), `npm run typecheck` (scripts, tests, site). `test:web`, `test:scripts`, `typecheck:web`, `typecheck:web-scripts` and `build:web` are gone. CI and the Deploy workflow run every step at the root.
+- **One changelog.** This file, formerly `web/CHANGELOG.md`, is now the only changelog. The repository-level one is archived at `docs/archive/repository-changelog.md`.
+- `tsconfig.json` is the Worker program and emits nothing (wrangler bundles `src/`); `tsconfig.scripts.json` covers `scripts/`; `tsconfig.test.json` covers tests under `src/`. The old root program for `scripts/content/` is folded into the scripts one.
 
 ### Removed
 
-- **The VS Code era authoring tools** (#82). Notes now start from a Claude conversation ("post this"), so `npm run new-content`, `npm run update-date`, their templates (`scripts/templates/`) and helpers (`generate-content.ts`, `template-registry.ts`) are gone. `scripts/content/content-dir.ts`, which the build uses, stays.
-- **`experiments/ts-core-utils`** and the `experiments/` workspace. Nothing imported it.
-- **`ideas/` and the idea-loop skill** (`.agents/skills/idea-loop/`, `.claude/skills/idea-loop`). The Ideas doc replaced them on 2026-11-23; `own-agent-harness.md` moved there as an idea first.
-
-### Changed
-
-- `AGENTS.md` and the content-pipeline wiki page drop the image generation instructions (#82), and `image-log.json` moved to `docs/archive/`.
-- The markdown-parser wiki page closes the deferred browser-preview question: the preview code it was about is removed in #82.
-
-- The root `README.md`, which is also the GitHub profile page, is rewritten as a short front page for My Life In Digital, in line with the note "The site is for me": perspectives written down and tried in small dated steps, ideas with verdicts, and where some of it went (the Golden Valley stories, the site) (#80). The Technical Growth Log sections (Current Focus, Active Workstreams, milestones, philosophy) and the `story-crafter` link are gone.
-- Setup, build, authoring and deployment notes moved from `README.md` to `docs/development.md`, mostly unchanged. `AGENTS.md`, `docs/README.md` and `content/README.md` point there.
-
-## 2026-11-21
-
-### Changed
-
-- Change requests moved to GitHub issues, so planning is no longer tied to a branch and works the same way across every `mylifeindigital` repository. Issues are labelled `idea`, `change`, or `decision` and appear on one [**My Life In Digital** project board](https://github.com/users/mylifeindigital/projects/4). `CR-038` is now #76 and `CR-039` is #77, with their full text. `change-requests/` stays as a read-only archive of done and dropped requests so old `CR-xxx` references still resolve; `WORKFLOW.md`, the template, and the two open detail files are removed. `AGENTS.md`, `README.md`, `ideas/README.md`, and the `backlog-grooming` and `idea-loop` skills now point to issues.
-
-## 2026-11-08
-
-### Added
-
-- `CR-039` detail file. It was waiting for a first case study, and the Golden Valley post now provides one. The file records what the site shows today (tags don't do anything, and the homepage features reflective posts) and five open questions for the owner, starting with whether case studies get their own section.
-- Reframed `CR-039` as "Show ideas and their verdicts" after the owner restated the site's purpose: it records ideas being tested and judged, and dropped ideas count as much as successful ones. The case-studies section and required case-study shape are dropped in favour of mixed posts with an optional idea status and verdict.
-- `ideas/own-agent-harness.md`, the first idea taken through `CR-038`'s feedback loop: three rounds, still exploring. Round 3 isn't confirmed yet.
-
-### Changed
-
-- `mylifeindigital.code-workspace` is no longer committed here. It lives in the parent directory as the owner's own file. `AGENTS.md`, `README.md`, `content/README.md` and the authoring-surface wiki page now say so, and `README.md` has a minimal example to copy.
-
-## 2026-10-10
-
-### Added
-
-- `ideas/` and the `idea-loop` skill (`CR-038` phases 1–2). Technology ideas are captured as one file each and explored in feedback rounds. Each round ends in a recommendation: experiment, another round, park, or abandon. A "what should I focus on next?" workflow reads every idea and open change request and recommends one thing. The skill is canonical in `.agents/skills/idea-loop/`, and `.claude/skills/idea-loop` is a symlink to it so Claude Code discovers it directly.
-- `AGENTS.md` now states that this repository is exclusively for technology topics.
-
-### Changed
-
-- Planned and implemented `CR-032`: every not-found path now answers 404 from one not-found page (web `0.14.1`). Completed it after verifying production: unknown sections, unknown items, and deeper paths answer 404, and existing pages are unchanged.
-- Dropped `CR-036` (MLID Stream capture and sync) before implementation. Merged its planning docs, Bun reference sources, and wiki pages from the unmerged `codex/cr-036-mlid-stream` branch so the record survives, and marked the wiki pages as not pursued. The owner then deleted the private `mylifeindigital.notes` repository, and the CR's outcome records that.
-- Dropped `CR-027` (schema-driven listing components). Its motivating case, a distinct story card, was removed with the stories section in `CR-037`.
-- Dropped `CR-031` (caching policy). Production headers show the current behaviour is cheap and correct at this traffic. Its outcome lists what would justify reopening it. No change request is open.
-- Added `CR-038` (capture and explore ideas with a feedback loop) with reconnaissance, two recorded decisions, and four open questions for the owner. Added `CR-039` (reshape the site to showcase solved problems) as a backlog note, to be planned once `CR-038` has produced case studies.
-
-## 2026-10-04
-
-### Changed
-
-- Planned and implemented `CR-037`, removing the stories section. The site is assembled from two repositories again: `AGENTS.md`, `README.md`, `web/README.md`, `content/README.md`, `.github/DEPLOYMENT.md`, and the living wiki pages now describe it that way, and the wiki log records the decision. `docs/raw/` is source material and is unchanged.
-- `.github/DEPLOYMENT.md` records the 2026-10-01 to 2026-10-04 outage: an expired `CONTENT_CHECKOUT_TOKEN` failed App CI and Deploy alike. It also corrects the claim that no secret reaches pull-request workflows, since same-repository pull requests get `CONTENT_CHECKOUT_TOKEN`.
-- Removed the `content/stories/` ignore rule. Nothing generates that folder any more.
-- Completed `CR-037` after verifying production: `/stories` redirects to the reader, and `/status` reports two revisions on 0.14.0.
-
-## 2026-09-10
-
-### Added
-
-- Resolved the `CR-036` CLI boundary: an isolated Bun experiment outside npm workspaces, with direct Bun invocation, an optional root npm entry point, and dedicated verification separate from the site.
-
-- Resolved `CR-036` retry mechanics: one sync mechanism runs after capture or through `stream sync`, with visible pending failures and no background retries in version one.
-
-- Resolved late arrivals in `CR-036`: notes synced after their original daily batch closes join the next active day’s batch with the original capture timestamp preserved.
-
-- Recorded the `CR-036` decision for daily note batches created on demand, immediate commit/push, and server-side finalization with policy-controlled auto-merge. Quiet days create nothing; failing or overdue batches remain recoverable. Retry and late offline capture behavior remain open.
-
-- Applied matching application-repository main-branch protection to `mylifeindigital.notes` and recorded the resolved protection decision in `CR-036`. The required notes validation workflow and batch/merge automation remain outstanding.
-
-- Resolved `CR-036` capture ownership and created the private `mylifeindigital.notes` GitHub repository for new general notes. Application documentation stays here without a bulk migration; notes branch/merge policy remains open.
-
-- Added `CR-036` for MLID Stream capture and Git synchronization, including a provisional batch PR workflow, notes-versus-docs ownership, and an AI organization handoff. Implementation awaits explicit workflow decisions; no notes repository or CLI was created.
-
-- Indexed the MLID Stream exploration and supplied Bun Shell reference in the docs wiki, with source links and unresolved capture, authoring, storage, and publishing questions. Catalogued the empty Bun Markdown source as pending synthesis.
-
-## 2026-08-23
-
-### Changed
-
-- Replaced the repository-local change-request skill with a thin
-  `change-requests/WORKFLOW.md` project contract. The reusable lifecycle now
-  comes from the shared `$manage-change-requests` skill maintained in
-  `mylifeindigital.skills`; this repository retains only its dashboard and
-  template contract, reconnaissance lessons, and Git/wiki/release integrations.
-  Updated `AGENTS.md` and backlog grooming to use the layered workflow, and
-  removed the obsolete local skill UI metadata.
-
-## 2026-08-10
-
-### Added
-
-- Gave `CR-030` its detail file and settled all six of its open questions, then shipped phase 1. Reconnaissance found half the request overtaken: it was specified to surface pipeline warnings "collected into `context.warnings` and discarded", but `CR-028` has since made an unprocessable file fatal and `CR-013` routes validation issues to pull-request annotations before merge — measured against the real tree, a console built to that spec renders an empty table today (81 items, **0 issues, 0 failures**). What survives is constrained by `wrangler.toml`'s standing rule that the Worker holds no secrets, so the only source is a build-time stamp: not a report *about* a deployment but the deployment describing itself, and therefore unable to be stale — at the cost of being structurally unable to describe a deployment that **failed**, since a failed deploy ships no Worker and the previous one keeps answering with its own commits, correctly and indistinguishably from a broken page. That is scoped out, with the R2 record that would have carried it. The deciding question — Worker route or CLI — turned out to be the mirror image of `CR-018`'s authoring rejection rather than a repeat of it: a checkout beats a browser for writing a file, and loses entirely for describing production, because `posts-data.ts` is git-ignored and rebuilt per deploy, so the artifact defining what the site contains exists in no checkout at all.
-
-- Added `CR-035`: `generate:images` has no draft awareness and generated images for four unpublished posts on its first real run. `discoverContent` parses each file's frontmatter and records exactly one thing about it — `hasCustomImage` — and never reads `data.draft`. The build pipeline has filtered drafts since long before this, and `CR-013` made the ordering a tested guarantee on the reasoning that a draft is unfinished by definition; the generator sits outside the pipeline and inherited none of it. Caught by arithmetic rather than by reading the code: building the merged content produced 16 distinct image URLs where 20 items carried image frontmatter, because `DraftFilterProcessor` drops the four drafts. Premature spend rather than pure waste — the images are ready if those drafts publish — except that the manifest keys on a hash of the body, so a draft rewritten before publication regenerates anyway, and an abandoned one leaves an orphaned manifest entry and two orphaned R2 objects.
-
-- Added `CR-034`: the site has rendered **no hero images at all** since 2026-08-02, while fifteen generated images sit in R2 and serve on request. Verified against production rather than the local build — zero image URLs on the homepage and on `/posts/thinking-about-markdown`, zero in the built `posts-data.ts`, zero content files carrying `image:`, and `HEAD` on two R2 objects returning 206. `metadata.image` is written only by `ImageGeneratorProcessor`, added to the pipeline only under `--generate-images`, and `deploy.yml` runs plain `build:posts`; all three consumers guard on the field and render nothing. The cause is a seam between two correct decisions taken the same day: `CR-019` gave CI a deploy that does not generate images, and `CR-025` deleted the local deploy that did. Keeping generation out of CI was right, since it needs the OpenAI and R2 credentials `CR-018` and `CR-029` removed from the deploy path — but the URL only ever lived in `context.metadata` during a generating build and was never persisted, so removing the build removed the images. `Layout.tsx` still preconnects to an image host the page never requests. The restoring change is small — the processor reads the manifest before doing anything expensive, and a dry-run build restores 15 of 15 with no network call — but it is recorded as the minimal change rather than the recommendation, because the cache key is a hash of the item's body, so editing a post that has an image silently drops it on the next deploy.
-
-### Changed
-
-- Completed `CR-030` across three phases (`0.11.0`–`0.13.0`). The site answers what is live at `/status`, and the Worker still holds no credentials — `wrangler.toml`'s "this Worker has no secrets" survives the request unamended, which was the constraint that shaped everything else. The question turned out to be narrower than `CR-018` imagined and sharper than it looked: the site compiles its content into the Worker, so "what does production contain" is answerable from no repository, and `posts-data.ts` is git-ignored and rebuilt per deploy, so the artifact defining the site exists in no checkout at all. Only the running Worker knows, and now it says so.
-
-  What the request did not build is as much of the outcome as what it did. Two of `CR-018`'s four reports had been overtaken before implementation started, and the third — the last deployment's outcome — was scoped out because a build-time stamp structurally cannot carry it: a failed deploy ships no Worker, so the previous one keeps serving and keeps reporting its own commits, correctly and indistinguishably from a page that has stopped updating. The page says what it describes, and `.github/DEPLOYMENT.md` records which surface answers "what is live" and which answers "what happened". What shipped is one honest question and a small surface answering it, rather than the dashboard the name suggests.
-
-  Three findings worth keeping. The route-versus-CLI decision is the **mirror image** of `CR-018`'s authoring rejection rather than a repeat of it: a checkout beats a browser for writing a file and loses entirely for describing production, because it is not production. **Stamp only what the artifact does not already carry** — the phase plan called for stamping per-section counts, but `posts-data.ts` ships in the same bundle and already holds the items, so counts are derived and only validation issues are stamped. And **a two-file version rule is a rule that gets half-followed**, which is why `version.ts` had drifted five minor versions behind. Web app details in `web/CHANGELOG.md` (0.11.0–0.13.0).
-
-- Corrected the release procedure in `AGENTS.md`. It had instructed every web app release to bump the version in both `web/package.json` and `web/src/version.ts`, and a two-file rule is a rule that gets half-followed: `version.ts` sat unread at `0.5.1` against a `0.10.0` package, with **no importers anywhere in the repository**. `CR-030` deleted it and the stamp now reads the package version at build time, so the instruction names one file because there is one. Recorded here rather than only in `web/CHANGELOG.md` because the fault was in the guidance, not in the app.
-
-- Completed `CR-014`, three months after it was filed, by discovering that its question no longer had a subject. The request asked where `web/scripts/image-manifest.json` should live and whether it should be committed, on the premise that it was a working regeneration cache. It was not: `generate-images.ts` drops every item whose frontmatter carries `image:` at line 211, and loads the manifest at line 223, so the cache is consulted after the filter that removes everything it describes. Measured on the real tree — all 21 keys resolve to content files, and all 21 of those files now carry `image:`, fifteen from `CR-034`'s backfill and six from the first real generation run. No lookup could hit, and none can arise, because a successful generation writes back the frontmatter that disqualifies the item next time. A hit now requires the write-back to have failed or an author to have hand-deleted `image:` — and in that second case suppressing regeneration is wrong anyway, since deleting those lines is how you ask for a new image.
-
-  Replaced by `web/scripts/image-log.json`: an append-only array of `{ section, slug, generatedAt, prompt, images }`, holding the same 21 items migrated in chronological order with `contentHash` dropped. What survives is exactly what frontmatter does not duplicate — how each image was actually made. An array rather than a map because the manifest overwrote an item's row on regeneration, discarding the earlier prompt and URL; successive generations are successive facts, not corrections. `parseLog` throws on malformed input instead of warning and starting fresh, which is right for a cache and data loss for a record.
-
-  It stays committed, against a request that concluded generated artifacts should not be, on a rule restated as **reproducibility** rather than generatedness. `posts-data.ts` and the synced `content/stories/` are pure functions of Markdown, rebuilt on every deploy, and rollback is by known-good SHA (`CR-019`); a non-deterministic, paid model call producing an object in a bucket is reconstructible at no price. Orphan detection was considered and deliberately not added: an entry naming deleted content is a true statement about the past, and a record that answers no questions cannot serve a stale answer. `docs/wiki/projects/content-pipeline.md` records the boundary. Web app details in `web/CHANGELOG.md` (0.10.0).
-
-- Completed `CR-035`, the same day it was filed. `generate:images` now skips `draft: true` posts by default. The first open question — whether skipping is the default or whether naming a draft on the command line is itself the opt-in — was settled by reading the filter rather than by preference: item selection is a substring match, so `posts/my` selects both `my-journal-journey` and `my-wandering-mind`, and consent that is sometimes accidental is not a safeguard. Hence an explicit `--include-drafts`. The premise was confirmed with the repository owner before implementing, because it was reversible: had a draft been meant to be reachable on the web, generating its image would have been correct and the request void. The skip is announced, naming each draft and the flag that releases it. Verified against a fixture, because the real content tree can no longer reach the defect — every post now carries `image:` frontmatter, so the `hasCustomImage` filter empties the list first. Web app details in `web/CHANGELOG.md` (0.9.0).
-
-- Completed `CR-034`. Hero images are live again — 15 of 15, verified by fetching each page from production and matching its expected R2 URL. The content backfill alone achieved that, with no application change at all: `deploy.yml` ran the same plain `build:posts` it always has, because the URLs now arrive as ordinary frontmatter. What followed is what stops it recurring. `generate:images` had hardcoded the pre-split in-repo content path, which now holds a single `README.md`, so it discovered zero items and had been silently inert since `CR-020`; it resolves `CONTENT_DIR` now and writes its URLs back into the source Markdown, which is the step that makes a generated image durable. `ImageGeneratorProcessor` is deleted: image generation was implemented twice, and the processor was the copy that made images a build-time concern — with URLs in content, a build needs no image machinery at all.
-
-- The work uncovered a larger gap than the defect. `web/scripts/` — which holds `build-posts.ts`, the entire content build — was covered by **no tsconfig and no test runner**. `web/tsconfig.json` excludes `scripts`, the root program excludes `web`, and both test globs stop short of it; confirmed with `tsc --listFiles` against all three programs. So `build-posts.ts` had never been typechecked, including through `CR-013` and `CR-028`, which both modified it. A new `web/tsconfig.scripts.json` found a standing error on its first run — `standalonePageSources` is `as const`, so `new Set(...)` inferred `Set<'pages'>` and membership tests against arbitrary directory names did not compile. `typecheck:web-scripts` is now in the root chain and in `app-ci.yml`, and `test:scripts` covers `web/scripts/utils/*.test.ts`. Web app details in `web/CHANGELOG.md` (0.8.0).
-
-- Reshaped `CR-014` from "Reassess generated content artifact strategy" to "Decide ownership of the image manifest", and split `CR-034` out of it. The request was filed before the repository split and scoped to every generated artifact; its own 2026-08-09 review found most of it overtaken by implementation and named three survivors. Checking those against the code resolved two and escalated the third: rollback is by known-good SHA (`CR-019`) so no generated artifact needs committing, and "traceability for R2-hosted images" was not a traceability problem but a rendering one. What is left is that `web/scripts/image-manifest.json` is the only committed generated artifact, keyed by `section/slug` of content in a different repository and storing a `contentHash` of text it does not own — all 15 keys resolve today, so a latent hazard rather than a current fault. `CR-034` is sequenced first, since deciding where the image URL lives durably may make the ownership question much smaller or moot.
-
-- Completed `CR-033`. `story-crafter` now runs a `Story CI` workflow on every pull request, and `Validate stories (no deploy)` is a required status check on its `main` with `strict: true` — closing the last repository that could merge unvalidated content. Nothing new was written to do it: both gates already existed and both ran in the wrong place. The canon suite (`validate-all.mjs` — registry, frontmatter, continuity, season readiness) ran only on the author's machine via `/next-story` and a Stop hook, and `sync:stories` ran for the first time inside `deploy.yml`, after the story had merged. The reasoning for running both was recorded and then reversed: "they share no rules" was wrong, and fault injection showed `sync-stories.ts`'s eight required fields are a strict subset of `story-data.mjs`'s nine, with the two hand-written parsers emitting byte-identical error text — removing `secondary_themes` fails canon and syncs cleanly, while nothing tested fails sync and passes canon. Canon is simply the stricter gate. `sync:stories` is kept anyway as a cross-repository contract test, because the grammar is implemented twice in two repositories and canon passing here says nothing about whether the application at `main` can still consume a story; it should sit silent and earn its place the day the two drift. `build:posts` is deliberately not run, unlike `content-ci.yml` — it succeeds against a stories-only `CONTENT_DIR`, but the only rule `CR-013`'s validator applies to a story is a non-empty `title` that `sync-stories.ts` already hard-requires, so it would buy a full site build and no coverage. `strict: true` was chosen for a reason specific to this repository rather than for symmetry: `validate-continuity` checks the latest story, so a branch cut from a stale `main` can validate a new episode against the wrong predecessor.
-
-- Noted, not fixed: merging a workflow-only change to `story-crafter`'s `main` triggered a full production deploy, because `request-deploy.yml` fires on any push to `main` with no `paths-ignore`, while `deploy.yml` in this repository has one. The same happened in `mylifeindigital.content` earlier the same day. Both deploys succeeded and neither changed the site. The asymmetry is real and belongs to its own request.
-
-## 2026-08-09
-
-### Added
-
-- Added `CR-032`: every not-found path returns HTTP 200, so unknown URLs are indexable as real pages and monitoring cannot distinguish a broken link from a working one. Verified in production, and the check found three different not-found pages rather than one — `[section]/index.tsx`, `[section]/[slug].tsx`, and the `app.notFound` handler, the last building raw HTML outside `Layout` and so rendering with no header, nav, or footer. That handler is also nearly unreachable, since `/:section` matches any single-segment path.
-
-- Added `CR-031` to define the caching policy for HTML and static assets, after establishing what it currently is. HTML responses carry no `cache-control` header at all, so every page view executes the Worker and any downstream caching is heuristic rather than chosen; `/styles/main.css` is edge-cached but served `max-age=0, must-revalidate`, so browsers revalidate on every page load. Nothing in `web/src` sets a cache header or uses the Cache API. That default is load-bearing today — it is why the `CR-024` story theme was visible the moment the deploy finished — and it is also the constraint: the stylesheet is served from a fixed path, so it cannot be given a long TTL without risking stale CSS after a deploy. The request should decide an explicit HTML header, whether to fingerprint the stylesheet, and whether HTML is worth edge-caching given that rendering is a `Map` lookup against memory.
-
-### Added
-
-- Added `CR-033`: `story-crafter` has PR protection but no CI workflow and no required status check, so a story is validated for the first time inside `deploy.yml` — after it has merged. The failure is safe rather than corrupting, since `sync:stories` runs before `build:posts` and `wrangler deploy`, so a malformed story stops the run and the site stays on its previous version. It is still a bad way to find out: the story is merged, the deploy is red, and review said nothing. Really an unfinished edge of `CR-019` — content CI was built for the content repository and never extended to the third one — and the fix reuses the shape `content-ci.yml` already has, running the validator that already exists.
-
-### Changed
-
-- Completed `CR-013`. Two decisions were reversed during implementation, and both reversals came from checking a number rather than trusting one. The first: rules were to be derived from `DisplaySchema`, which conflates rendering with validity — `showDate: false` means "do not render a date", not "a date is not required" — so a cosmetic edit could have switched a rule off. Content schemas are now a separate module with a base every container extends. The second: `description` was to become a rule on the strength of "17 of 82 items lack one", an aggregate that concealed the split. Per container it is 8 of 8 posts and 9 of 9 technical sessions, while all 64 stories have one, and nothing in `web/src` renders the field at all — requiring it would have put a permanent 17-line wall of warnings in front of every build, which is how a warning surface becomes worth ignoring. Today's content produces zero issues, which is the intended resting state: the validator is silent until something is actually wrong. Web app details in `web/CHANGELOG.md` (0.7.0), and the content repository opts into annotations in its own pull request.
-
-- Corrected a claim made while reshaping `CR-013`: that stories, being a synced build artifact, were the weakly-validated path. The reverse holds, and it changes what `CR-013` should do. Stories are parsed twice — a hand-written line parser in `sync-stories.ts` that accepts three shapes and throws on anything else, then `gray-matter` on its generated output — with eight fields hard-required; posts require none. The asymmetry is timing and consequence, not strictness: a bad post blocks a pull request, a bad story breaks a deploy. `CR-013` therefore declares no stories schema, because one already exists in imperative form and a second would be a competing source of truth.
-
-- Reshaped `CR-013` from "Add CI content validation checks" to "Validate content semantics the pipeline accepts". The old title assumed no CI existed; two workflows have validated content on every pull request since `CR-019` phase 2, and `CR-028` gave them the ability to actually fail — `content-ci.yml`'s header had claimed to block bad frontmatter since the day it was written, while `build:posts` exited 0 regardless. What remains is input the pipeline processes cleanly and the site cannot use: a missing `title` becomes the slug, an unparseable `date` makes the sort comparator return `NaN`, and a quoted `draft: "true"` publishes because `DraftFilterProcessor` tests for the boolean. Rules will derive from each section's `DisplaySchema` rather than a global list, a design forced by measuring first — a global "date required" rule would fail 65 of 82 items because stories set `showDate: false` deliberately. Every schema-derived rule passes on today's content, so no migration is needed.
-
-- Completed `CR-028`, the first request to go through the full planning gates and be implemented in one pass. Gate 2 resolved the open question the backlog row had left as a judgement call: the worry behind "should a cosmetic processor failure block a deploy" has no instance in the codebase, because `ImageGeneratorProcessor` — the only processor that calls an external network API — already catches its own errors internally and never reaches the pipeline's handler. The blanket `try/catch` was therefore protecting nothing and masking real bugs, which established the principle recorded in the decision: tolerance belongs to the processor that knows it can survive its own failure, not to the pipeline applying one policy to all seven. Reconnaissance also found the defect was two faults, not one — the swallowed error, and the seeded `metadata: { title: slug }` default that made the resulting broken context read as valid to everything downstream. Web app details in `web/CHANGELOG.md` (0.6.0).
-
-- Completed `CR-012`, and added `docs/wiki/decisions/markdown-parser.md` — the parser choice had held for months without being recorded anywhere, which is why the request could sit open as "decide parser roadmap" while the decision already existed in code. The page names `gray-matter` and `marked`, why each, and three triggers that would justify reconsidering, so the choice is recorded rather than merely asserted. It also answers what `CR-011` deferred here: browser-safe frontmatter is deferred with a named trigger — the Electron content operations app needing a preview surface — since its previous consumer, the admin preview, was deleted by `CR-029`. Filed in `docs/wiki/questions.md` so it resurfaces. Web app details in `web/CHANGELOG.md` (0.5.1).
-
-- Reshaped `CR-012` from "Decide parser roadmap for Markdown processing" to "Retire duplicate Markdown parsing", with the detail file it had lacked since 2026-05-06. The roadmap question was answered by implementation, and its one concrete deferral — the browser-safe `gray-matter` shim `CR-011` pointed here — lost its consumer when `CR-029` deleted the admin preview. Underneath it sits a real problem: a second, uncalled frontmatter parser in `web/src/utils/markdown.ts` that is not equivalent to the live one, since it coerces nothing and would leave `draft: true` as a string that `DraftFilterProcessor` does not match. The ID is stable; only the scope changed.
-
-### Removed
-
-- Completed `CR-029`: the web admin is deleted in full, carrying out the `CR-018` decision. `AGENTS.md`'s Admin System section is replaced by an Admin Surface section recording that there is none and that reintroducing one needs a change request — including the rule that build-time credentials belong in `web/scripts/` and the local `.env`, never in `wrangler.toml` or Worker secrets. Reconnaissance is what made this a deletion rather than a trim: `utils/admin/html.ts` was an editor end to end, the read endpoints existed only to feed it, and the whole subsystem had exactly one importer. Web app details in `web/CHANGELOG.md` (0.5.0).
-
-### Decided
-
-- Completed `CR-018`: the web admin becomes a **read-only operations console** and browser-based content editing is removed entirely, including the emergency path. The `GITHUB_TOKEN` write credential leaves the Worker rather than being scoped down — a Worker holding write access to the content repository is one access misconfiguration away from being a publish credential. The deciding argument was not feasibility: a proposal-only write model (branch, commit, pull request, never a direct push) was established as achievable from a Worker and deliberately not adopted, because a browser admin's only capability VS Code lacks is working without a checkout, and for a single technical author that does not carry an internet-facing write surface. Two supporting findings: there is no VS Code dependency to relieve, since nothing in the pipeline references it and the real coupling is a machine with a checkout and Node; and Cloudflare Artifacts is "versioned storage that speaks Git", so adopting it would change the Git host rather than the model, at USD 20/month, behind closed beta, and at the cost of the GitHub Actions pipeline. What survives is the one job nothing else does — reporting what is live, including the pipeline warnings currently collected into `context.warnings` and discarded, which is precisely how `CR-028` hides.
-
-- Three requests closed on that one decision. `CR-009` (admin metadata editing UI) and `CR-010` (admin validation panel) are `Dropped`; both are browser authoring features with no surface left to live on, and each records where its underlying goal survives — templates and the Electron app for the first, CI and the console's warning surface for the second. Added `CR-029` (remove the write path) and `CR-030` (build the deployment and content-health console).
-
-### Fixed
-
-- Restored the `## Outcome` headings in `CR-014` and `CR-018`, which this morning's grooming pass had consumed when inserting review notes, leaving each file's closing line orphaned under the review section.
-
-### Added
-
-- Ingested `docs/raw/admin-dashboard.md` into the docs wiki as `docs/wiki/projects/admin-dashboard.md`, a feasibility assessment for the browser admin after the repository split. Written against the code rather than the request's framing, which corrected two assumptions: `GitHubRepository` is already repository-agnostic (owner, repo, and branch are environment configuration) and its tree filter already matches the content repository's layout, so what the split broke is `web/.env.example`, not the service. The substantive finding is that the discomfort with a Git-backed admin is about write model, not about Git — `saveFile` commits one file directly to a branch, forfeiting review, atomicity, and revert while still paying Git's costs — and that a proposal-only admin dissolves it, including the merge-conflict capability a Worker cannot provide. Surfaces a fifth option `CR-018` does not list: write-capable through pull requests only. Five open questions filed; raw source left unchanged per `docs/WIKI.md`.
-
-### Changed
-
-- Added a planning workflow to `change-requests/SKILL.md`, covering how an idea becomes an implementable request rather than only how a request is filed. Three gates: a one-line index row; a reconnaissance pass that writes `Context` from the code and produces `Open Questions`; and a decision pass that settles those questions, dated and with the fact that settled each, before implementation starts. Phases are expected to carry a check that can fail rather than to be merely small. `templates/change-request.md` gained matching `Open Questions` and `Decisions` sections and a `Reviewed` date beside `Created`. Both sections had already been invented ad hoc in `CR-024` and again in `CR-023`; the review date exists because `CR-023` asked for a decision that had been made months earlier, which no field in the old template could have surfaced.
-
-- Groomed the May-era backlog against the current repository. `CR-009` and `CR-010` move to `Blocked` — both name `CR-018` as an unresolved dependency in their own `Context` while sitting as `Proposed`. `CR-018` and `CR-014` gained review notes: the former's context still holds and it is the keystone of the admin backlog, releasing or closing two requests at once; the latter has been substantially overtaken, since `CR-019` settled how CI produces generated artifacts and `CR-020`/`CR-021` settled artifact ignoring and content resolution. Nothing was dropped.
-- `deploy.yml` no longer redeploys the site for documentation-only commits. Its `push` trigger gained `paths-ignore` for `**.md`, `change-requests/**`, `docs/**`, and `LICENSE`, so a change-request or changelog commit stops spending a full three-repository assembly — checkout, `sync:stories`, `build:posts`, Worker deploy — to publish an identical site. GitHub skips a run only when every changed path matches, so a release commit touching both code and `web/CHANGELOG.md` still deploys, which is the shape AGENTS.md prescribes. Deliberately not applied to `app-ci.yml`: `Validate (no deploy)` is a required status check, and a skipped required check leaves a pull request permanently pending rather than passing it.
-
-### Added
-
-- Completed `CR-023`: the repository has a documented baseline test setup. `AGENTS.md` gained a Testing section recording the runner choice, the colocation rule and why it is mechanical rather than stylistic, the split TypeScript programs, and the full list of what blocks a deploy today. Root scripts gained `test` (both suites), `test:web`, `typecheck`, `typecheck:web`, and `typecheck:tests`. `app-ci.yml` gained `Run web tests` and `Type-check web tests`, placed before the content-dependent steps because nothing in the web test import graph reaches the generated `posts-data.ts` — verified by deleting that file and re-running the suite green. Web app details in `web/CHANGELOG.md` (0.4.1).
-
-- Added `CR-028` for a defect the new pipeline tests found: malformed YAML frontmatter on a file marked `draft: true` publishes it as an empty stub, because the pipeline records the parse failure as a warning and continues with no `draft` metadata to act on. Deferred rather than fixed inside `CR-023`, since the fix is a decision about whether any processor failure should fail the build.
+- `web/README.md` (its post front matter example moved to `docs/development.md`), `web/CLAUDE.md`, `web/.env.example` (its placeholders were unused) and the `dotenv` package: `scripts/content/content-dir.ts` already reads the root `.env` itself.
 
 ### Notes
 
-- `CR-023` was written as though no runner had been chosen, but `test:scripts` has run `tsx --test` as a required CI step since `CR-021`. The request's real gap was `web/`, which had no tests at all. Recorded because the same staleness may affect other long-open requests: `CR-013` in particular should be re-read against what `app-ci.yml` already does before it is planned.
+- Rolling the app back to a commit before this one needs the Deploy workflow run from a tag on that commit; see `.github/DEPLOYMENT.md`.
+- A local checkout can delete its leftover `web/` folder after moving any `web/.dev.vars` to the root.
 
-## 2026-08-02
+## 0.16.2 — 2026-12-13
 
-### Added
+### Removed
 
-- Added `.github/DEPLOYMENT.md`, the production deployment runbook: the three triggers and how concurrent deployments queue, manual redeployment, rollback by redeploying known-good SHAs from a run summary, failure handling and the common failure modes, and where each credential lives. Linked from `README.md`, `AGENTS.md`, and the `deploy.yml` header. This satisfies the last open `CR-019` acceptance criterion, which `CR-022` had been expected to cover but did not — that request scoped the README to orientation, which left failure handling and rollback undocumented.
-
-- Completed `CR-022` (workspace): added `mylifeindigital.code-workspace`, committed in this repository, which opens `mylifeindigital`, `mylifeindigital.content`, and `story-crafter` as sibling folders in one VS Code window with shared search excludes for generated artifacts. Sibling checkouts under one parent directory are now the documented local layout; an uncloned sibling degrades to an unavailable folder rather than breaking the workspace.
+- **The image generator** (#82, #90: notes get no generated pictures). `scripts/generate-images.ts` and the helpers only it used (`config/image-gen.ts`, `utils/cloudflare-ai.ts`, `r2-storage.ts`, `image-resize.ts`, `image-frontmatter.ts`, `draft-selection.ts`, `image-log.ts` and their tests), the `generate:images` script, the `@aws-sdk/client-s3` and `sharp` packages, and the image credentials in `web/.env.example`. Nothing changes for visitors: pictures that already exist are front matter and still load from `images.mylifeindigital.co.za`.
 
 ### Changed
 
-- Completed `CR-022` (documentation): rewrote `README.md` as a profile and repository-orientation document — the session-log index and content catalog links were removed as duplicates of the content repository, replaced by the three-repository map, local setup (workspace, npm workspace install, root `.env` / `CONTENT_DIR`), the local build and preview flow, authoring guidance, and the single deployment path. Corrected `AGENTS.md` (three-repository overview, `content/` as placeholder, `CONTENT_DIR` required after the `CR-021` fallback removal, `sync:stories` and check commands, `npm run deploy` is not the production release path), pointed `content/README.md` at `mylifeindigital.content/content/` and the shared workspace, fixed the stale in-repo `content/` example in the `update-date` help text, and recorded the split-repository workspace on the wiki's authoring-surface decision page. The content repository's README replaced its dual-period status with the completed cutover.
+- `image-log.json`, the record of what was generated, moved from `web/scripts/` to `docs/archive/`.
 
-- Completed the `CR-020` cutover: publishable Markdown was removed from this repository (`content/` is now a placeholder README pointing at `mylifeindigital.content`), `app-ci.yml` validates against a checkout of the content repository, and the `CR-021` transitional fallback was removed — `CONTENT_DIR` is now required and unconfigured content tooling fails with actionable guidance instead of silently building an empty site. `CR-019` and `CR-020` are Done: production deploys exclusively through the GitHub Actions Deploy workflow, verified live with Cloudflare's native Git build disconnected.
+## 0.16.1 — 2026-12-13
 
-- Advanced `CR-019` to phase 3: added `.github/workflows/deploy.yml` as the single production deployment owner — triggered by application `main` merges, content-repository dispatch, or manual dispatch with explicit refs — assembling the application, `mylifeindigital.content`, and `story-crafter` repositories, syncing stories at build time, and recording all resolved SHAs per deployment. Phase 2 (`content-ci.yml`) and `request-deploy.yml` live in the content repository.
+### Removed
+
+- **Leftovers that no longer serve the site** (#82). Nothing changes for visitors.
+  - The browser preview spike: `src/utils/pipeline/browser-preview.ts`, `src/workers/preview-worker.ts`, `scripts/compare-preview-parity.ts`, `scripts/run-preview-worker-poc.ts`, and the `compare:preview-parity` and `preview-worker:poc` scripts here and at the root. It was kept for the content operations app, which is no longer the direction (#83).
+  - The `npm` and `install` packages from `dependencies` (added by accident) and `esbuild` from `devDependencies` (only the spike used it; wrangler brings its own).
+  - The `dev:node` script, which pointed at a `src/index.node.ts` that does not exist.
+  - The `IMAGES_BUCKET` R2 binding from `wrangler.toml`. The Worker never read it; pictures are served from `images.mylifeindigital.co.za`, and the bucket itself stays.
+
+## 0.16.0 — 2026-12-13
+
+### Added
+
+- **A post can say where its idea stands** (#77). Two optional front matter fields: `verdict:` (`yes`, `no`, `later` or `done`, the Ideas doc's words) and `why:` (one line). Cards and post pages show a small *Verdict: no* badge with the reason beside it. Posts without them look as before. Any other verdict word is reported by the content checks (a warning, like every content check) and never shown.
+
+### Changed
+
+- **The homepage says what the site is for and lists recent notes** (#77, #79). The hero slider is gone; the top is the purpose line, *A personal record of chipping away at ideas with technology.*, then the twelve newest pieces in date order with their verdicts, then a link to all posts. `heroSection` front matter is now ignored.
+- **A card without a picture has no placeholder.** The gradient block is gone, so notes stay short and a verdict shows on a phone's first screen.
+
+### Removed
+
+- `HeroSlider` and its styles, the static hero's "Read Featured Post" button, and the card gradient fallback.
+
+## 0.15.0 — 2026-12-06
+
+### Removed
+
+- **The technical sessions** (#81). The nine sessions left the content repository in `mylifeindigital/mylifeindigital.content` (they stay in its git history). Removed `TechnicalSessionLayout`, the `technical-session` layout and its display and validation schemas (with the `structured` header style, `extractSections` and `sectionIcons` that only it used), the section's card gradient, icon and badge colour, `npm run new-session` with `scripts/new-session.ts` and its template, and the session fixture in the preview scripts.
+
+### Changed
+
+- **`/technical-sessions` and everything under it redirect home** with a `301`, so old links still land somewhere, the same way `/stories` does.
+
+## 0.14.2 — 2026-12-05
+
+### Changed
+
+- **A post needs only a title and a date** (#85). `author` is no longer required on posts, so a short dated note with a few lines of text passes the content checks with no warning. An author, when given, must still not be blank. A post without a hero image already rendered cleanly, and still does. Existing posts are unchanged.
+
+## 0.14.1 — 2026-10-10
 
 ### Fixed
 
-- Completed `CR-025`: removed the `deploy` scripts from the root and `web` package manifests, so no npm script can publish and the single deployment path is structural rather than a documented convention. Also removed the redundant `web/package-lock.json`, whose only stated reason — Cloudflare builds using `web` as the project root — died with the native Git build. Corrected the documentation that still described local deployment (`web/README.md`, `AGENTS.md`, and the root README's lockfile note). Web app details in `web/CHANGELOG.md` (0.3.7).
+- **Not-found paths answer `404`** (`CR-032`). They all answered `200` before, so search engines could index unknown URLs and monitoring could not tell a broken link from a working page. Covers unknown sections (`/nope`, `/dashboard`), unknown items (`/posts/nope`), deeper paths (`/a/b/c`, `/posts/`), and `/about` when the content repository has no About page.
 
-- Completed `CR-026`: content update dates are authored rather than derived. `GitDateProcessor` was overwriting `metadata.updated` with each file's last git commit date, and because the `CR-020` migration re-committed the whole tree, every published post claimed it was updated on the migration date while 16 files' authored values were discarded. The processor is deleted, `update-date` lost its bulk `--all` flag (and the never-implemented `--recent`), and the authoring rule is documented in the README. Web app changes are detailed in `web/CHANGELOG.md` (0.3.6).
+### Changed
 
-- Reconciled `CR-019` and `CR-021` after a change-request review pass. `CR-019` was marked `Done` with two unchecked acceptance criteria; both are now satisfied — content-requested deployment is proven by successful `repository_dispatch` runs from real content and story merges, and the deployment documentation exists. `CR-021` had a leftover `## Outcome / Pending implementation.` block above its real outcome. Corrected the `deploy.yml` header comment, which still described the pre-cutover dual period and an active Cloudflare Git build.
+- **One not-found page instead of four.** The section, item, and About routes return `null` for a miss, and `index.ts` passes it to `c.notFound()`. `app.notFound` sets the status and renders `routes/not-found.tsx`, so a new route cannot forget the 404. The old handler for three-segment paths built raw HTML outside `Layout` and had no header, nav, or footer. It is replaced, and every not-found title now reads `Not Found | <site title>`.
 
-## 2026-08-01
+## 0.14.0 — 2026-10-04
+
+### Removed
+
+- **The `stories` section** (`CR-037`). The Golden Valley stories now publish only through `story-crafter`'s own reader at `stories.mylifeindigital.co.za`. Removed `scripts/sync-stories.ts` and `npm run sync:stories`, `StoryLayout`, the `story` layout and display schema, the story theme and reading styles in `main.css`, read-aloud pacing, the stories card gradient, and the `hideFromNav` flag from 0.13.1, which nothing else used. The section-theme mechanism from `CR-024` stays, with no section using it.
+- **story-crafter from the build.** `deploy.yml` no longer checks it out, syncs it, or takes a `story_ref`. The build stamp, `BuildInfo.revisions`, the build log, and `/status` report two commits, app and content, instead of three.
 
 ### Added
 
-- Started `CR-020` (step 1): created the private `mylifeindigital.content` repository and migrated a copy of the publishable Markdown source tree (`content/index.md`, `pages/`, `posts/`, `technical-sessions/` — 20 files), verified the application builds from the new checkout via `CONTENT_DIR`, and documented the dual-period rule: this repository stays canonical until the `CR-019` deployment workflow is validated, Cloudflare's native Git build is disabled, and the placeholder cutover completes.
-
-- Started `CR-019` (phase 1): added `.github/workflows/app-ci.yml`, a no-deploy GitHub Actions validation workflow for pull requests, `main` pushes, and manual dispatch — locked dependency install, script tests, both type checks, `build:posts` content generation, and a credential-free `wrangler deploy --dry-run` bundle proof. Production deployment remains with the existing Cloudflare path until the phase-3 `deploy.yml` is validated.
-
-- Completed `CR-021`: content tooling now resolves the publishable content directory through shared `CONTENT_DIR` support (`scripts/content/content-dir.ts`) — process environment first, then the repository-root `.env`, then a transitional fallback to the in-repo `content/` directory. Wired into `web/scripts/build-posts.ts`, `scripts/new-content.ts`, `scripts/update-date.ts`, and `scripts/sync-stories.ts`, each logging the resolved path and its provenance. Added root `.env.example` documenting the `CONTENT_DIR=../mylifeindigital.content/content` convention ahead of the `CR-020` split.
-
-- Added `scripts/sync-stories.ts` (`npm run sync:stories`) to generate a `content/stories/` section from the sibling `story-crafter` repository, mapping frontmatter and flattening seasons into season-ordered slugs. The output is a git-ignored build artifact, not committed content, consistent with the split-content direction in `CR-007`/`CR-019`/`CR-020`; story-crafter remains the canonical source.
-
-## 2026-07-04
+- `/stories` and `/stories/*` answer `301` to `https://stories.mylifeindigital.co.za/`. They are registered before `/:section`, so a stale local `content/stories/` cannot shadow them. The reader has no per-episode routes, so every episode link lands on its library.
 
 ### Changed
 
-- Ingested the Golden Valley Story Crafter notes into the docs wiki, including story-series memory and Git-backed story storage considerations.
+- Tests that used `stories` as a sample section name now use `technical-sessions` or an undeclared `recipes` section.
 
-## 2026-06-20
+## 0.13.1 — 2026-10-04
+
+### Changed
+
+- **Stories is no longer in the header menu.** The menu is built from the content sections, so the section opts out through a new `hideFromNav` flag on its display schema rather than by its slug being special-cased in `Layout`. `/stories` and every episode stay reachable by URL; only the nav link is withheld.
+
+## 0.13.0 — 2026-08-10
 
 ### Added
 
-- Added the `CR-011` detail file to define the browser-worker preview spike, preview parity questions, and its relationship to validation, parser roadmap, CI validation, and generated artifact work.
-- Added preview parity comparison scripts for `CR-011` that compare current admin preview, real-identity admin preview, and build-time pipeline output for representative content fixtures.
-- Added a minimal browser-worker preview proof-of-concept for `CR-011`, including browser-target bundling and representative fixture parity checks.
+- **`/status`, the operations console** (`CR-030` phase 3, completing the request). Reports the three commits compiled into the Worker serving the request, when it was built and from what version, published counts per section, and the validation issues the build found. No credential and no runtime fetch: the page is the deployment describing itself, so it cannot be stale. Registered before `/:section`, which would otherwise swallow a single-segment path and render the section not-found view.
 
-### Changed
+- The page states that it describes the Worker serving the request rather than the state of any repository. That matters because of what the console deliberately cannot report: a failed deploy ships no Worker, so the previous one keeps serving and keeps showing its own commits — correct, and otherwise indistinguishable from a page that has stopped updating. `.github/DEPLOYMENT.md` now records which surface answers "what is live" and which answers "what happened".
 
-- Completed `CR-011` with a proceed-cautiously outcome for browser-worker preview and server-preview fallback.
+- `StatusConsole` is split from its route so it can be tested with fixtures. The route imports the generated `build-data.ts`, and `tsconfig.test.json` runs before `build:posts`, so a test reaching that import would break the CI ordering `CR-023` established.
 
-## 2026-06-16
+- `Layout` takes an optional `noindex`. The console is public because nothing on it needs protecting, which is not the same as being worth indexing.
 
-### Added
+### Removed
 
-- Added the `CR-009` detail file to define admin metadata editing scope and capture its dependency on the web-admin role decision in `CR-018`.
-- Added the `CR-010` detail file to define admin validation-panel scope, author-facing warnings, and its relationship to web-admin role and CI validation decisions.
-- Added `CR-020` to create `mylifeindigital.content` and migrate publishable Markdown files out of the application repository.
-- Added `CR-021` to add `CONTENT_DIR` support to build and content-authoring tooling.
-- Added `CR-022` to update README, VS Code workspace, and local split-repository documentation.
+- `web/public/styles/admin.css` — 718 lines referenced by nothing since `CR-029` deleted the HTML that loaded it.
 
-### Changed
+### Verification
 
-- Reconciled `CR-007` as complete after confirming its split-repository decision, follow-up implementation requests, and outcome were already documented.
-- Completed `CR-008` publishing workflow rules, including generator-bypass handling and blocking versus warning validation behavior.
-- Updated the workflow-rules raw note so it no longer depends on a temporary content draft after `CR-008` completion.
+All 14 public routes render byte-for-byte identically before and after, with the hero slider's `Date.now()` element id normalised (the `CR-029` comparison). The rendered console contains none of the four current draft slugs, and the only numbers on it are published counts.
 
-## 2026-06-14
+## 0.12.0 — 2026-08-10
 
 ### Added
 
-- Added `CR-008` detail to define publishing lifecycle, readiness, trigger, failure, and rollback rules.
-- Added `CR-014` detail to define generated content artifact ownership, review, deployment, and rollback strategy.
-- Added `CR-019` to implement split-repository GitHub Actions CI/CD with a single application-owned production deployment workflow.
-- Added `CR-023` to establish a focused baseline test setup as a follow-up to the split-repository migration planning.
+- The build stamp now carries the validation issues found in the build that produced it (`CR-030` phase 2). They are non-fatal by design, so an issue not fixed before merge goes live — and until now it then had nowhere to be seen, because `CR-013` reports it on a pull request that scrolls away. File paths are stored relative to the content root, so the same file reads identically whether the deploy ran in Actions or on a laptop, and no CI runner layout reaches a public page.
+
+- `deriveInventory` in `web/src/utils/content-inventory.ts` counts published items per section from the built content. Measured against the real tree: 8 posts, 64 stories, 9 technical sessions, 81 total, 1 standalone page.
 
 ### Changed
 
-- Clarified `CR-019` so GitHub Actions are implemented in phases, with no-deploy validation working before production deployment is enabled.
-- Ingested the content authoring raw note into the docs wiki, clarifying the VS Code and Electron authoring boundaries.
-- Ingested the branching workflow raw note, recording branch-per-CR application work and short-lived content branches with draft safeguards.
-- Ingested the branch-protection update, documenting protected `main` branches and separate validation/deployment workflows.
+- Counts are derived from `posts-data.ts` rather than stamped into `build-data.ts`, reversing the plan for this phase. Both files ship in the same bundle from the same build, so a stamped count would be a second copy of a number sitting beside the items it counts — and two copies can disagree where one cannot. Validation issues remain stamped for the opposite reason: they never reach `posts-data.ts`, so the build is the only thing that knows them.
 
-## 2026-05-29
+- Drafts cannot appear in either surface, structurally rather than by filtering: `DraftFilterProcessor` ends the pipeline before `ValidationProcessor` runs, so a draft can produce no issue, and it never enters `siteContent` to be counted.
+
+## 0.11.0 — 2026-08-10
 
 ### Added
 
-- Added `CR-018` to decide the future role of the web admin after the content repository split.
-- Added raw notes for content split local development and authoring-flow decisions.
+- The build now stamps what it was assembled from into the bundle (`CR-030` phase 1). `build:posts` writes a git-ignored `web/src/utils/build-data.ts` beside `posts-data.ts`, carrying the application, content, and story commits, the build timestamp, the trigger, and the package version. It exists because the site compiles its content into the Worker, so no repository checkout can describe what production contains — `main` describes the deployment that has not happened yet. Nothing renders it yet; the console route is phase 3.
+
+- `deploy.yml` resolves the three commits once, before the build, instead of only in the summary table after `wrangler deploy`. The table now reads those same values, so what the summary claims was deployed and what the bundle says it was built from cannot drift apart.
 
 ### Changed
 
-- Expanded `CR-007` with the post-split authoring path across VS Code, Electron, terminal, scripts, and browser admin.
+- The version is written in `web/package.json` only. `AGENTS.md` had instructed releases to bump two files in step, and the stamp reads the package version at build time, so there is no longer a second place to miss.
 
-## 2026-05-28
+### Removed
 
-### Changed
+- `web/src/version.ts`. It exported `0.5.1` against a `0.10.0` package and **had no importers** — the one build-identity signal in the Worker was both unread and five minor versions stale, which is the drift the single-source change above prevents.
 
-- Ingested the content planning raw note into the docs wiki, including editor, content operations, open questions, index, and wiki log updates.
-- Ingested the Story Crafter raw note into the docs wiki as future feature memory, including a new project page and open questions.
-
-## 2026-05-23
-
-### Added
-
-- Added `CR-017` to track converting `docs/` into a Git-backed LLM wiki.
-- Added `CR-007` detail for deciding whether to keep one repository or split Markdown content into a separate content repository.
-- Added `docs/README.md`, `docs/WIKI.md`, and initial `docs/wiki/` pages for agent working memory.
-- Added a repo-local `llm-wiki` skill for ingesting, querying, and maintaining the docs wiki.
-- Added a repo-local `backlog-grooming` skill for maintaining change requests and indexing durable details into the docs wiki.
+## 0.10.0 — 2026-08-10
 
 ### Changed
 
-- Moved existing docs notes and assets into `docs/raw/` as the wiki source layer.
-- Updated agent guidance to describe the docs wiki workflow.
-- Groomed the change request dashboard with dated backlog notes and reconciled `CR-005` detail status with the index.
+- `web/scripts/image-manifest.json` is replaced by `web/scripts/image-log.json`, an append-only record rather than a regeneration cache (`CR-014`). The 21 existing entries migrate in chronological order; `contentHash` is dropped, prompts and URLs are kept. The cache had become unreachable when `CR-034` moved image URLs into content frontmatter: `generate:images` filters out every item carrying `image:` before the manifest loads, so no lookup could hit.
 
-## 2026-05-21
+- `generate:images` writes the log after each successful generation rather than once at the end, and a frontmatter write-back failure no longer discards the entry. An image that has been generated, paid for, and uploaded is now recorded even if the run is interrupted or the write-back throws — and the failure message names the URL that must be pasted into the post by hand.
 
-### Added
+### Removed
 
-- Added `CR-015` to plan a template-driven content generator for `post` and `about` content creation.
-- Added the root `new-content` workflow, MVP Markdown templates, and focused generator tests for draft `post` and `about` content creation.
-- Added `CR-016` to plan standalone About content rendering in the web app.
+- The `--force` flag. Its only job was bypassing the cache check that no longer exists, and repointing it at frontmatter would have recreated the `CR-034` defect: `insertImageFrontmatter` declines to overwrite an existing `image:`, so a forced run would upload a new image, fail to record it, and leave the site rendering the old one. To replace an image, delete the `image`, `imageMobile`, and `imageAlt` lines from the content file and run `generate:images` again.
 
-### Changed
+- `needsRegeneration`, `getContentHash`, `getManifestKey`, and `updateManifest`, with the manifest module itself.
 
-- Clarified `CR-015` acceptance criteria with focused test outcomes and root content-tooling ESM alignment for the MVP content generation slice.
-- Moved root content-tooling execution to the ESM-aligned `tsx` path while preserving `new-session` and `update-date` commands.
-- Added TypeScript, Node.js, verification, and dependency guidance for coding agents in `AGENTS.md`.
-
-## 2026-05-17
-
-### Changed
-
-- Expanded `CR-006` with the current section-driven content model and future `contentType` modeling consideration.
-- Clarified in `CR-006` that `contentType` should drive workflow and metadata schema, while `layout` controls visual rendering and `section` controls grouping/listing behavior.
-- Updated the `CR-006` MVP focus to listed post content and a standalone about page, with technical sessions treated as existing supported content outside the first MVP focus.
-- Simplified the `CR-006` template model toward MVP template selection, title prompts, slugged files, draft defaults, and known layout options.
-- Clarified in `CR-006` that templates should use Markdown files for generated content shape plus a small registry/config for prompts, output paths, and required metadata rules.
-- Added explicit MVP metadata operations for post and about content in `CR-006`, including the boundary between layout rendering and listing behavior.
-- Defined the `CR-006` MVP rule that unresolved AI assistance markers are allowed in drafts but block publish readiness.
-- Closed `CR-006` with the scoped content operations outcome, completed acceptance criteria, and follow-up implementation direction.
-
-## 2026-05-16
-
-### Changed
-
-- Expanded the `CR-006` content operations lifecycle with the current `build-posts.ts` pipeline behavior.
-- Clarified the role of root content authoring utilities in `CR-006`, including `new-session` and `update-date`.
-
-## 2026-05-10
-
-### Added
-
-- Added `CR-006` detail for defining the content operations app scope and workflows.
-
-### Changed
-
-- Expanded `CR-006` with an AI assistance marker/provenance strategy to evaluate.
-- Refined `CR-006` to define content creation as a template-driven operation with content-type configuration.
-- Reorganized `CR-006` with clearer proposed implementation subsections and follow-up change request candidates.
-
-## 2026-05-06
-
-### Added
-
-- Added a local-first change request workflow in `change-requests/`.
-- Added UI metadata for the local change request skill.
-- Added `CR-004` to plan removing Monaco editor from the web admin.
-- Added proposed change request dashboard entries for content operations, repository boundaries, publishing workflow, web admin improvements, content pipeline decisions, and validation checks.
-- Added `CR-005` detail for the Electron vs Tauri content operations app runtime decision.
-- Added `AGENTS.md` as the canonical tool-neutral coding-agent guide.
-- Added repository-level changelog tracking for docs, process, planning, and workspace changes.
-
-### Changed
-
-- Tightened the local change request skill with dashboard, template, date, review, and closure guidance.
-- Documented the default branch-per-change-request Git workflow and checkpoint commit cadence in `AGENTS.md`.
-- Converted `CLAUDE.md` and `web/CLAUDE.md` into compatibility pointers to `AGENTS.md`.
-- Updated the README repository structure to include `change-requests/` and `AGENTS.md`.
-- Clarified web README content paths and current section-based routing.
+## 0.9.0 — 2026-08-10
 
 ### Fixed
 
-- Removed a stale `web/wrangler.toml` reference to a nonexistent `CLAUDE.md` setup guide.
+- `generate:images` skips `draft: true` posts (`CR-035`). It read `data.image` when deciding what to skip and never `data.draft`, so its first working run generated and uploaded images for four unpublished posts — content `DraftFilterProcessor` excludes from the build entirely, meaning nothing could render them. Drafts are now held back by default and released with `--include-drafts`.
+
+  Naming an item on the command line is deliberately *not* treated as consent: item selection is a substring match, so `posts/my` selects both `my-journal-journey` and `my-wandering-mind`, and a caller reaching for one draft could pull in others without noticing.
+
+  The skip is announced rather than silent, naming each draft held back and the flag that releases it — a silent skip would trade one confusion for another, leaving an author waiting for an image no run will produce.
+
+## 0.8.0 — 2026-08-10
+
+### Removed
+
+- `ImageGeneratorProcessor` and the `--generate-images` build mode. Image generation was implemented twice — once as a pipeline processor coupled to `build:posts`, once as the standalone `generate:images` script — and the processor was the copy that made images a build-time concern. With URLs living in content frontmatter (`CR-034`), a build needs no image processor at all, so `build:posts` has no image mode to opt out of and `build` no longer points at a script that does not exist.
+
+### Fixed
+
+- `generate:images` resolves `CONTENT_DIR`. It hardcoded `join(__dirname, '../../content')`, the pre-split in-repo path, which now holds a single `README.md` — so it discovered zero content items and had been silently inert since `CR-020`.
+- `generate:images` writes its URLs into the source Markdown's frontmatter, which is what makes a generated image durable. Extracted to `web/scripts/utils/image-frontmatter.ts` as a pure transform, testable with no credentials and no network.
+- A standing type error in `build-posts.ts`: `standalonePageSources` is `as const`, so `new Set(...)` inferred `Set<'pages'>` and membership tests against arbitrary directory names did not typecheck. Never caught because nothing typechecked the file.
+
+### Added
+
+- `web/tsconfig.scripts.json`, and `typecheck:web-scripts` in the root typecheck chain and `app-ci.yml`. `web/scripts/` — the entire content build — was covered by no tsconfig: `web/tsconfig.json` excludes `scripts`, the root program excludes `web`. Confirmed with `tsc --listFiles`. The first run of the new program found the error above.
+- Tests for the frontmatter write-back and for image URLs surviving a pipeline with no image machinery. `test:scripts` now covers `web/scripts/utils/*.test.ts`, the first tests in that directory.
+
+## [0.7.0] - 2026-08-09
+
+### Added
+
+- **Content validation against per-container schemas** (CR-013). `web/src/schemas/content-validation-schemas.ts` declares a base schema every content container extends — `title` required and non-empty, `draft` typed boolean, `date` typed but optional — with `posts` adding required `date` and `author`, and `technical-sessions` adding required `date` and non-empty `tags`. Violations are **warnings**: they name the container, file, field, and rule, and never block a build. CR-028's fatal bar stays where it is, at input the pipeline cannot process.
+- `ValidationProcessor`, running after `DraftFilterProcessor` so a draft is never held to publication rules. It records structured issues rather than formatted strings, because the same issue has to reach the build console, a GitHub annotation, and a job summary, each formatting it differently.
+- `build:posts` reports issues to GitHub Actions: inline annotations on the changed files when `CONTENT_VALIDATION_ANNOTATIONS=true`, and a job summary table whenever `GITHUB_STEP_SUMMARY` is set. Annotations are opt-in because their paths must resolve inside the repository under review — true in the content repository's CI, which checks content out at the workspace root, and false in this repository's, which checks it out under `content-repo/`.
+
+### Notes
+
+- Content and display schemas are deliberately separate modules. `showDate: false` means "do not render a date", not "a date is not required"; deriving requirements from display flags would let a cosmetic edit silently switch a validation rule off.
+- `stories` declares no schema and is held to the base alone. `scripts/sync-stories.ts` already enforces eight fields more strictly, with a hard error on any frontmatter line outside three accepted shapes, before a story is written into the content tree — a second declaration would be a competing source of truth.
+- An undeclared container falls back to the base, not to `posts`, and the lookup is an own-property check so a directory named `constructor` cannot resolve a schema.
+- `description` is deliberately not a rule. No post or technical session has ever carried one, and nothing in `web/src` renders it.
+
+Today's content produces **zero** validation issues, and `posts-data.ts` is byte-identical to the pre-change output. 69 tests pass (59 web, 10 scripts), all three type-check programs clean.
+
+## [0.6.0] - 2026-08-09
+
+### Fixed
+
+- **A file with malformed frontmatter is no longer published** (CR-028). `gray-matter` throws on invalid YAML, and `MarkdownProcessingPipeline` caught that into `warnings` and ran the rest of the chain anyway. `context.metadata` kept the valid-looking default `{ title: slug }` seeded by `createContext`, so `DraftFilterProcessor` saw no `draft: true` and the file published as an empty page titled with its slug — from a build that reported success and exited 0. No body leaked, but only because `FrontmatterProcessor` throws before assigning `context.body`; reordering two statements would have leaked it.
+
+### Changed
+
+- **BREAKING (internal API):** `MarkdownProcessingPipeline.process()` returns `PipelineOutcome` instead of `PipelineResult | null`. Three variants — `ok`, `skipped`, `failed` — because a draft skipped on purpose and a processor that threw are different events and callers must be able to tell them apart. `PipelineResult` remains as the shape of the `ok` variant.
+- A processor that throws now ends processing for that item. Previously every downstream processor ran against a context the failed processor never populated.
+- `build:posts` collects failures across the whole run, prints each with its path and the processor that failed, leaves `posts-data.ts` untouched, and exits 1. Collected rather than fail-fast so one build reports every broken file. The image manifest is still saved first, so generated images already paid for survive a failed run.
+- Preview surfaces keep the tolerant behaviour deliberately: `browser-preview.ts` reports a failure as `ok: false` naming the processor, and the two parity harnesses fold it into `warnings`. Authors mid-edit produce malformed input constantly; the build is where it has to be fatal.
+
+Generated output is unchanged — `posts-data.ts` built with the old and new pipelines over the real content tree is byte-identical at 3,561,563 bytes across 81 items. 44 tests pass (34 web, 10 scripts), all three type-check programs clean.
+
+## [0.5.1] - 2026-08-09
+
+### Removed
+
+- The duplicate frontmatter parser (CR-012). `web/src/utils/markdown.ts` exported `extractFrontmatter` and `parseMarkdownContent` — a hand-rolled regex-and-line-split implementation with no callers, and **not equivalent to the live one**. It performed no type coercion, so `draft: true` parsed as the string `"true"` while `DraftFilterProcessor` tests `metadata.draft === true`. Anything adopting it believing it matched the build pipeline would have silently published drafts. The file is now a types-only module: 122 lines down to 55, with the `marked` import gone.
+- Six unused exports from `web/src/utils/post-cache.ts`: `getSiteContent`, `getItemsBySection`, `getItemCount`, `getAllPostsFromCache`, `getPostBySlugFromCache`, and `getPostCount`. Eleven exports down to five, all of which have callers. The last three were pre-section `Post` vocabulary that would have returned the wrong shape of answer to anyone reaching for them by name. The orphaned `itemsBySectionCache` map went with them.
+- The `PostMetadata` type alias, which had no callers. Its sibling `Post` remains, with a comment saying why, because `post-cache.ts` uses it.
+- `@types/marked`, from both the manifest and the lockfile. `marked` declares `"types": "./lib/marked.d.ts"` and the stub package publishes itself deprecated: *"marked provides its own type definitions, so you do not need this installed."*
+
+### Changed
+
+- `post-cache.ts` now states in its header that "cache" means an in-memory lookup index built once at module load, not an HTTP or CDN cache. The name had already caused that confusion once, and the site's actual caching policy is a separate open question (CR-031).
+
+No behaviour changed. All 13 public routes render identically to the pre-change baseline, verified by rendering and comparing rather than asserted. 41 tests pass, all three type-check programs are clean, and the Worker bundles.
+
+## [0.5.0] - 2026-08-09
+
+### Removed
+
+- The admin dashboard, in full (CR-029, carrying out the CR-018 decision). 1,266 lines across ten files: the editor UI, the content API, the GitHub Contents client, the OpenAI transform service, request validation, rate limiting, and Cloudflare Access authentication. `/dashboard` and `/api/admin/*` no longer exist and return the site's not-found page.
+
+  Reconnaissance is why this is a removal rather than a trim. `utils/admin/html.ts` was an editor end to end — file tree, textarea, Save, New File and unsaved-changes dialogs, AI menu, preview pane — and the read endpoints existed only to feed it. Stripping the write path would have left a file browser and a read-only textarea over a private repository the browser still needed a token for. The whole subsystem had exactly one importer, three lines in `src/index.ts`, so the excision was clean.
+
+- All runtime credentials. `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH`, `ADMIN_ALLOWED_EMAILS`, `ADMIN_BYPASS_ACCESS_FOR_LOCAL`, `ADMIN_LOCAL_TEST_EMAIL`, `OPENAI_API_KEY`, and `OPENAI_MODEL` are gone from `Env`, from `web/.env.example`, and from the Worker. **The deployed Worker now holds no secrets at all** — it renders public content from the generated `posts-data.ts` and does nothing else. That is the substantive outcome: a Worker holding write access to the content repository was one access misconfiguration away from being a publish credential, and the credential no longer exists rather than being narrowed.
+
+  Build-time image generation is unaffected. It reads its own `OPENAI_API_KEY`, Cloudflare, and R2 credentials from `.env` in `web/scripts/`, never from a Worker binding.
+
+### Changed
+
+- `GITHUB_URL` is documented in `config.ts` as what it always was — a public profile link rendered in the footer, not an API credential. It is the only `GITHUB_*` value that remains.
+- `wrangler.toml` and `web/.env.example` now state that the Worker has no secrets and that adding one needs a change request explaining the runtime need.
+- `web/README.md`'s source tree drops `routes/admin/` and gains `components/layouts/` and `schemas/`, which it had never listed despite those being how sections now render.
+
+Verified: 31 tests pass, all three type-check programs are clean, the Worker bundles, and every public route renders identically before and after — home, about, all three section listings, and content pages in each section.
+
+## [0.4.1] - 2026-08-09
+
+### Added
+
+- A baseline test suite for the web app (CR-023): 31 tests across the build pipeline, display-schema resolution, and story rendering. The runner is Node's built-in `node:test` through `tsx` — the same setup `test:scripts` has used since CR-021 — so no test framework was added. `npm test` from the root runs both suites; `npm run test:watch` in `web/` re-runs on change.
+- `web/tsconfig.test.json`, a second TypeScript program that type-checks the tests. The Worker program now excludes `*.test.ts(x)` and keeps `types: ["@cloudflare/workers-types"]`, which is what makes a stray `process.env` in `web/src/` a build error; the test program adds `node` so tests can import `node:test`. Verified in both directions rather than assumed.
+
+### Fixed
+
+- `getSchemaForContent` resolved inherited `Object.prototype` members as though they were display schemas. `layout` is authored frontmatter, so a Markdown file declaring `layout: toString` received `Object.prototype.toString` in place of a schema — `schema.layout` was then `undefined`, the layout registry fell through to `ArticleLayout`, and the section's theme was dropped without any error. Both the section and override lookups are now `Object.hasOwn` guarded, matching the guard `getContentTemplate` already applies in `scripts/content/`. Found by writing the schema tests.
+
+### Known
+
+- A file with malformed YAML frontmatter and `draft: true` is published as an empty stub rather than skipped, because the pipeline records the frontmatter parse failure as a warning and continues with no `draft` metadata to act on. No content leaks. Tracked as CR-028 and pinned by a characterization test so it cannot change silently.
+
+## [0.4.0] - 2026-08-09
+
+### Added
+
+- `StoryLayout`, the reading furniture from `story-crafter`'s bedtime reading app (CR-024, phase 4). A story page now opens with its episode eyebrow (`Season 4 · Episode 4`), its cast, and how long it takes to read aloud, then sets the lead paragraph with a drop cap and closes on a centred italic endmark. The drop cap and endmark need no markup: the lead is the first paragraph, and every story ends with "The End." by the story contract — checked against all 64 published stories, which start with a paragraph and end with the endmark without exception.
+- `readAloudMinutes`, pacing stories at 135 words per minute. That is a read-aloud rate, not a silent-reading one, and it is the rate the reading app uses.
+
+### Changed
+
+- `season`, `episode`, and `characters` are rendered rather than discarded. They have been carried into every story's frontmatter by the content sync all along, while the `stories` schema suppressed the whole meta row — a story page shipped an empty `<div class="article-meta">` over metadata it already had.
+- Story prose colour moved from the theme onto the layout (`.story-prose`), so a section theme costs token values only. Prose takes the full ink where `--text-secondary` carries both prose and metadata elsewhere; that difference belongs to stories rather than to warmth.
+
+This completes CR-024. Only story pages changed: every other route renders byte-identically.
+
+## [0.3.11] - 2026-08-09
+
+### Added
+
+- The story theme (CR-024, phase 3). `/stories` and every story page render warm and serif — the night palette from `story-crafter`'s bedtime reading app, ported onto the tokens phase 2 established: `#17120b` grounds, `#ece0cb` ink, gold accents, an Iowan Old Style reading stack, a 34rem measure, and 1.16rem/1.72 reading type. Because the theming is full-page, the header, nav, logo, and footer go warm with the prose; posts and technical-sessions are untouched. The reader has one border weight where this site has three, so the two heavier steps are extrapolated rather than ported, and that is marked in the stylesheet.
+- `--on-accent`, the label colour for text on an accent fill: `white` by default, the page ink under the story theme.
+
+### Fixed
+
+- `.btn:hover` put white on the accent fill, which is 5.7:1 on the default purple but would have been 2.8:1 on the story gold — and every story page ends with a `.btn` ("← Back to Stories"). It now resolves through `--on-accent`, giving 6.6:1 on the story theme and leaving the default unchanged.
+
+Contrast was checked pair by pair against WCAG AA at body size: story prose 12.8:1, body text 8.0:1, nav 7.1:1, headings 6.6–9.2:1, buttons 4.9:1, tags 6.2:1, card text 7.2–12.9:1. The default theme is unchanged: flattening the stylesheet before and after leaves every applied declaration identical except an inert `line-height` on `.post-content p` that matches what it already inherited.
+
+## [0.3.10] - 2026-08-09
+
+### Changed
+
+- `main.css` resolves colour, type, and reading measure through semantic tokens instead of hardcoded values (CR-024, phase 2). Borders, surfaces, tints, the page gradient, the body font stack, and the 800px reading measure now name their role; alpha variants are built with `rgba()` from channel tokens (`--accent-cyan-rgb`, `--accent-purple-rgb`, `--shade-rgb`) rather than repeating the literal channels, so a theme that redefines the palette carries its tints, borders, and glows with it. This is what makes phase 3 a block of custom-property declarations instead of a specificity fight.
+- `.post-content` names its font stack (`--font-reading`) rather than inheriting it, so a section theme can swap the reading face. It resolves to the same stack it already inherited, so nothing changes today.
+
+Deliberately left literal: the hero scrim and the card fallback icon tint, which sit over photographs and must hold text legible against an arbitrary image rather than express the palette; and the technical-session category colours, which are a categorical scale for a section that keeps the default treatment.
+
+No visual change, verified rather than asserted. The stylesheet was flattened to its applied declarations with every `var()` expanded back to a literal, before and after: all 901 declarations resolve identically apart from the one intentional `.post-content` addition above.
+
+## [0.3.9] - 2026-08-09
+
+### Added
+
+- A `theme` field on the display schema, emitted as `data-theme` on `<body>`, so the section a page belongs to is addressable in CSS (CR-024, phase 1). Only `stories` declares one; a section opts out by not declaring a theme, and the attribute is left off entirely. The `/stories` listing resolves the same schema as its story pages, so the section and its contents theme as one surface.
+
+### Removed
+
+- `cssPrefix` from the display schema. Nothing had ever read it, and it could not have served this purpose: `posts` and `stories` both declared `article`, so it did not distinguish the two sections a theme has to separate.
+
+No visual change. Every public route was rendered before and after; the only difference is `data-theme="story"` on the two story pages and the stories listing.
+
+## [0.3.8] - 2026-08-09
+
+### Changed
+
+- The header logo takes its colours from `main.css` instead of hardcoded stops in the inline SVG (CR-024). The mark was the one header element a themed palette could not reach, because `stop-color` attributes in markup are invisible to the stylesheet; its gradient now resolves from `--accent-cyan` and `--accent-purple` like the wordmark beside it. The gradient id is namespaced `logo-gradient`, since ids are document-global.
+
+### Removed
+
+- The logo's background tile. Its gradient was `--bg-dark` to `--bg-darker` — the same pair as the page background — so it was near-camouflage on this palette but would have shown as a cool-navy square against any other. The mark now sits on a transparent ground. Because `header` lays `rgba(0, 0, 0, 0.3)` over the page and the tile painted on top of that overlay, it was faintly lighter than its surroundings, so this is a small visible change rather than a no-op.
+
+## [0.3.7] - 2026-08-02
+
+### Removed
+
+- The `deploy` script (CR-025). Production is deployed only by `.github/workflows/deploy.yml`, which assembles this app with the content and story repositories; the local script built without `sync:stories`, so it could publish a Worker whose stories section differed from the deployed artifact. Use the workflow's manual dispatch with explicit refs to redeploy or roll back — `.github/DEPLOYMENT.md` is the runbook.
+- `web/package-lock.json`. Its only stated purpose was Cloudflare builds treating `web` as the project root, and that build path is disconnected; the root workspace lockfile is now the only one.
+
+## [0.3.6] - 2026-08-02
+
+### Fixed
+
+- Content update dates are authored again (CR-026). `GitDateProcessor` overwrote `metadata.updated` with each file's last git commit date, and the CR-020 migration re-committed the whole content tree, so every published post claimed it was updated on 1 August 2026 while the authored values in 16 of 19 files were read and discarded. The processor is removed from the build, preview-worker, and parity pipelines and deleted; `updated` now comes from frontmatter only.
+
+### Changed
+
+- An article shows `(Updated: ...)` only when the value differs from its publish date, so a post that has never been revised no longer carries an update line.
+
+## [0.3.5] - 2026-08-01
+
+### Changed
+
+- `build-posts` now resolves its content source through the shared `CONTENT_DIR` support (CR-021): environment variable, repository-root `.env`, then the transitional in-repo `content/` fallback, logging the resolved path and provenance. `CONTENT_DIR` is captured before `web/.env` is loaded so the web env file cannot become a competing source for the content path.
+
+## [0.3.4] - 2026-08-01
+
+### Added
+
+- Added a `stories` display schema (article layout, no date/author/tags) and a golden card gradient so the Golden Valley stories section renders as a proper collection at `/stories`
+
+### Changed
+
+- Undated section items now sort by slug instead of title, keeping ordered collections such as season/episode stories in reading order
+
+## [0.3.3] - 2026-05-23
+
+### Changed
+
+- Replaced the admin dashboard's Monaco editor dependency with a local textarea-backed Markdown editor
+
+## [0.3.2] - 2026-05-21
+
+### Added
+
+- Standalone About content authored in Markdown now renders at `/about` and appears in shared navigation
+
+## [0.3.1] - 2026-03-01
+
+### Fixed
+
+- Dashboard preview now renders table of contents above content with anchor links to headings
+
+## [0.3.0] - 2026-03-01
+
+### Added
+
+- Server-side markdown preview endpoint (`POST /api/admin/preview`) using the build pipeline
+- Shared pipeline infrastructure at `src/utils/pipeline/` — runtime processors available to both build scripts and Worker runtime
+
+### Changed
+
+- Dashboard preview now uses server-side rendering instead of client-side marked.js CDN
+- Preview output matches build pipeline exactly (heading IDs, TOC, exclude blocks, frontmatter stripping)
+- Moved 6 runtime-compatible processors (Frontmatter, DraftFilter, Exclude, AST, TOC, HTML) from `scripts/` to `src/utils/pipeline/`
+- Build scripts re-export from shared pipeline; build-only processors (GitDate, ImageGenerator) remain in `scripts/`
+
+### Removed
+
+- Client-side `marked@12.0.0` CDN dependency from dashboard
+
+## [0.2.0] - 2026-03-01
+
+### Added
+
+- Draft content filtering: `draft: true` in frontmatter excludes posts from the published build
+- `DraftFilterProcessor` in the build pipeline — skips draft files early, before heavy processing
+- `skip` flag on `MarkdownProcessingContext` for pipeline-level item exclusion
+- New files created from the dashboard default to `draft: true`
+- Build log shows `📝 [draft]` for skipped draft files
+
+## [0.1.0] - 2026-03-01
+
+### Added
+
+- Admin dashboard at `/dashboard` with Monaco editor for creating and editing posts
+- Cloudflare Access auth middleware with local dev bypass
+- GitHub REST API content service for reading/writing markdown files
+- AI text transform service (rewrite, shorten, expand, explain, define) via OpenAI API
+- Sliding window rate limiter for AI transform endpoint (20 req/60s)
+- Client-side markdown preview via marked.js with live updates
+- File tree sidebar with collapsible sections and unsaved changes warnings
+- New file creation with frontmatter template
+- Request validation and path sanitization for admin API
+- Admin CSS with cyberpunk theme matching main site
+
+## [0.0.3] - 2026-01-02
+
+### Added
+
+- Schema-driven content display system for rendering different content types with unique layouts
+- `TechnicalSessionLayout` component with grid-based card layout for structured learning sessions
+- `ArticleLayout` component for standard blog posts/essays
+- Content schemas (`web/src/schemas/content-schemas.ts`) defining display properties per section
+- Layout registry for dynamic component selection based on content type
+- Section-specific styling with color-coded borders (objective, learned, challenged, etc.)
+- Emoji extraction from headings to prevent duplication with schema icons
+- HTML entity decoding for section titles (fixes `&amp;` display issues)
+- Frontmatter `layout` override support - any content can opt into a different layout
+
+### Changed
+
+- Route `[section]/[slug].tsx` now uses schema-driven rendering instead of single layout
+
+## [0.0.2] - 2025-12-30
+
+### Added
+
+- Social media links (GitHub, X, LinkedIn) displayed in the footer
+- Configurable via `GITHUB_URL`, `TWITTER_URL`, `LINKEDIN_URL` environment variables in `wrangler.toml`
+
+## [0.0.1] - 2025-12-28
+
+### Added
+
+- Display update date in article metadata when the `updated` field is present in frontmatter

@@ -12,7 +12,7 @@ import * as path from "node:path";
  * Resolution order:
  *   1. `CONTENT_DIR` from the provided environment (normally `process.env`).
  *   2. `CONTENT_DIR` from the repository-root `.env` file — the canonical
- *      local content-tooling configuration. `web/.env` is intentionally never
+ *      local content-tooling configuration. `web/.env` (gone since #82) was never
  *      consulted so it cannot become a competing source for the content path.
  *
  * CONTENT_DIR is required. The pre-cutover transitional fallback to the

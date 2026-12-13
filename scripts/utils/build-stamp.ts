@@ -59,7 +59,7 @@ export interface BuildStampInput {
     repositoryRoot: string;
     /** Resolved content directory — any path inside the content checkout. */
     contentDir: string;
-    /** `web/package.json` version. */
+    /** `package.json` version. */
     version: string;
     /** Build timestamp; injected so the renderer stays deterministic in tests. */
     now: Date;
@@ -152,10 +152,10 @@ export const buildInfo: BuildInfo = ${JSON.stringify(info, null, 2)};
 }
 
 /**
- * Assembles the stamp for a build rooted at `webDirectory` (web/).
+ * Assembles the stamp for a build of the repository at `repositoryRoot`.
  */
 export function buildStampFor(
-    webDirectory: string,
+    repositoryRoot: string,
     contentDir: string,
     env: Record<string, string | undefined>,
     issues: readonly ValidationIssue[],
@@ -164,9 +164,9 @@ export function buildStampFor(
 ): BuildInfo {
     return createBuildInfo({
         env,
-        repositoryRoot: dirname(webDirectory),
+        repositoryRoot,
         contentDir,
-        version: readPackageVersion(join(webDirectory, 'package.json')),
+        version: readPackageVersion(join(repositoryRoot, 'package.json')),
         now,
         readHead,
         issues,

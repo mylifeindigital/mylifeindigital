@@ -59,7 +59,7 @@ GitHub Actions should separate validation from production deployment:
 
 - pull requests run build-only validation and do not deploy;
 - application `main` merges validate the selected application and content commits, then deploy their combined Worker bundle;
-- content `main` merges trigger the same production deployment workflow because content must be compiled into `web/src/utils/posts-data.ts`;
+- content `main` merges trigger the same production deployment workflow because content must be compiled into `src/utils/posts-data.ts`;
 - only one workflow should own production deployment to avoid duplicate or competing deployments.
 
 The repositories have separate change histories, but deployment combines a specific application commit and content commit into one Worker artifact.

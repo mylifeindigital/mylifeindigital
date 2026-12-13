@@ -19,9 +19,10 @@ Local work assumes sibling checkouts under one parent directory. A VS Code works
 
 ## Repository Structure
 
-- `web/` - Main Cloudflare Workers web app using Hono and TypeScript.
+- `src/` - The site: a Hono app on Cloudflare Workers (routes, components, schemas, the Markdown pipeline).
+- `public/` - Static assets served by the Worker (styles, favicon).
 - `content/` - Placeholder only (see `content/README.md`). Publishable Markdown lives in `mylifeindigital.content`, resolved through `CONTENT_DIR`. A leftover `stories/` folder inside it is output from the retired story sync. Delete it, because the section loader builds every directory it finds.
-- `scripts/` - `scripts/content/content-dir.ts`, which tells the build where the content checkout is.
+- `scripts/` - The content build: `build-posts.ts`, its processors and helpers, and `content/content-dir.ts`, which finds the content checkout.
 - `docs/` - Git-backed LLM wiki for non-published repository knowledge, with raw sources in `docs/raw/` and maintained pages in `docs/wiki/`. `docs/development.md` holds local setup, build and deployment notes.
 - `change-requests/` - Read-only archive of the old `CR-xxx` change requests. New work is tracked in GitHub issues (see Issues and the Board).
 
@@ -35,32 +36,28 @@ npm install
 cp .env.example .env          # set CONTENT_DIR to your mylifeindigital.content checkout
 
 # Development
-cd web && npm run dev
+npm run dev                   # local Worker (wrangler dev)
 
 # Building
-npm run build
-npm run build:web
-cd web && npm run build:posts
+npm run build:posts           # read CONTENT_DIR, write src/utils/posts-data.ts
+npm run build                 # build:posts, then type-check the site
 
 # Checks
-npm test                      # both suites: root scripts and web
-npm run test:scripts          # root content tooling only
-npm run test:web              # web app only
-cd web && npm run test:watch  # re-run web tests on change
+npm test                      # all tests (src/ and scripts/)
+npm run test:watch            # re-run tests on change
 npm run typecheck             # all three TypeScript programs
-npm run typecheck:scripts
-npm run typecheck:web-scripts
-npm run typecheck:web
-npm run typecheck:tests
+npm run typecheck:scripts     # scripts/ (Node)
+npm run typecheck:tests       # tests under src/
+npm run typecheck:site        # the Worker; needs build:posts first
 ```
 
 Notes get no generated pictures (#90). The image generator was removed in #82; pictures that already exist stay as `image:` front matter in `mylifeindigital.content` and are served from `images.mylifeindigital.co.za`. `docs/archive/image-log.json` records what was generated before then. Nothing reads it; do not edit it.
 
 Production is deployed only by `.github/workflows/deploy.yml` (CR-019), which assembles both repositories; `.github/DEPLOYMENT.md` is the runbook for deploying, redeploying, rolling back, and diagnosing failures. There is no local deploy command — the `deploy` scripts were removed in CR-025 so the single deployment path is structural rather than a convention. Do not add one back, and do not run `wrangler deploy` by hand; use the workflow's manual dispatch with explicit refs instead.
 
-## Web App Architecture
+## Site Architecture
 
-The build-time content pipeline reads Markdown files from the resolved `CONTENT_DIR` (the `mylifeindigital.content` checkout), processes them through `web/scripts/`, and generates `web/src/utils/posts-data.ts`. That generated file embeds all content for runtime use.
+The build-time content pipeline reads Markdown files from the resolved `CONTENT_DIR` (the `mylifeindigital.content` checkout), processes them through `scripts/`, and generates `src/utils/posts-data.ts`. That generated file embeds all content for runtime use.
 
 Pipeline processor order:
 
@@ -68,37 +65,37 @@ Pipeline processor order:
 Frontmatter -> GitDate -> Exclude -> ImageGenerator -> AST -> TOC -> HTML
 ```
 
-Runtime routes live in `web/src/routes/`:
+Runtime routes live in `src/routes/`:
 
 - `index.tsx` - Home page.
 - `[section]/index.tsx` - Section listing pages.
 - `[section]/[slug].tsx` - Individual content pages.
 - `admin/` - Admin dashboard and API routes.
 
-Section rendering is schema-driven through `web/src/schemas/content-schemas.ts`. Layout components live in `web/src/components/layouts/`.
+Section rendering is schema-driven through `src/schemas/content-schemas.ts`. Layout components live in `src/components/layouts/`.
 
-## Web App Conventions
+## Site Conventions
 
 - TypeScript strict mode is used throughout.
-- Web commands should run from `web/` unless using a root npm workspace command.
-- After modifying content in the resolved content directory, run `npm run build:posts` from `web/`.
-- Content tooling locates the publishable content directory through `scripts/content/content-dir.ts` (CR-021): `CONTENT_DIR` environment variable, then the repository-root `.env`. `CONTENT_DIR` is required and unresolvable configuration fails loudly; the pre-cutover fallback to the in-repo `content/` was removed with CR-020. New tools that read or write publishable Markdown must use this resolver rather than hardcoding `content/`; `web/.env` must not configure the content path.
-- `web/src/utils/posts-data.ts` is generated and should not be edited manually.
-- Local development secrets belong in `web/.dev.vars`.
-- Worker environment variables are defined in `web/wrangler.toml` under `[vars]`.
-- Environment typing lives in `web/src/config.ts`.
+- There is one package and one `package.json`; every command runs from the repository root. The site lived in `web/` until 0.17.0 (#82).
+- After modifying content in the resolved content directory, run `npm run build:posts`.
+- Content tooling locates the publishable content directory through `scripts/content/content-dir.ts` (CR-021): `CONTENT_DIR` environment variable, then the repository-root `.env`. `CONTENT_DIR` is required and unresolvable configuration fails loudly; the pre-cutover fallback to the in-repo `content/` was removed with CR-020. New tools that read or write publishable Markdown must use this resolver rather than hardcoding `content/`.
+- `src/utils/posts-data.ts` (and `build-data.ts`) are generated and should not be edited manually.
+- Local development secrets belong in `.dev.vars`.
+- Worker environment variables are defined in `wrangler.toml` under `[vars]`.
+- Environment typing lives in `src/config.ts`.
 - JSX uses Hono's JSX runtime.
 
 ## Testing
 
 The test runner is Node's built-in `node:test` executed through `tsx`. There is no test framework dependency and none should be added (CR-023).
 
-- Tests are colocated with the code they cover, named `*.test.ts` or `*.test.tsx`. Do not create a separate tests directory: `tsx` resolves the JSX transform from the nearest `tsconfig.json` whose `include` covers the file, so a `.tsx` test outside `web/src/` silently compiles to `React.createElement` and fails at runtime with `React is not defined`.
-- Web tests are type-checked by `web/tsconfig.test.json`, not `web/tsconfig.json`. The Worker program excludes `*.test.ts(x)` and admits only `@cloudflare/workers-types`, which is what makes a stray `process.env` in `web/src/` a build error; the test program adds `node` so tests can import `node:test`. Keep that split — do not add `node` to the Worker program's `types`.
-- Nothing in the web test import graph may reach `web/src/utils/posts-data.ts`. Tests must not depend on generated content or on a content-repository checkout, which is what lets them run first in CI. The rule is enforced rather than trusted: `tsconfig.test.json` includes only the test files and follows their imports, so a test that reaches `post-cache.ts` fails `typecheck:tests` before the content step has generated anything.
-- Hono JSX renders to a string, so component tests assert on real markup without a DOM. Call the component as a function and `String()` the result, as `web/src/components/StatusConsole.test.tsx` does.
+- Tests are colocated with the code they cover, named `*.test.ts` or `*.test.tsx`. Do not create a separate tests directory: `tsx` resolves the JSX transform from the nearest `tsconfig.json` whose `include` covers the file, so a `.tsx` test outside `src/` silently compiles to `React.createElement` and fails at runtime with `React is not defined`.
+- Tests under `src/` are type-checked by `tsconfig.test.json`, not `tsconfig.json`; tests under `scripts/` by `tsconfig.scripts.json`. The Worker program excludes `*.test.ts(x)` and admits only `@cloudflare/workers-types`, which is what makes a stray `process.env` in `src/` a build error; the test program adds `node` so tests can import `node:test`. Keep that split — do not add `node` to the Worker program's `types`.
+- Nothing in the test import graph may reach `src/utils/posts-data.ts`. Tests must not depend on generated content or on a content-repository checkout, which is what lets them run first in CI. The rule is enforced rather than trusted: `tsconfig.test.json` includes only the test files and follows their imports, so a test that reaches `post-cache.ts` fails `typecheck:tests` before the content step has generated anything.
+- Hono JSX renders to a string, so component tests assert on real markup without a DOM. Call the component as a function and `String()` the result, as `src/components/StatusConsole.test.tsx` does.
 
-What blocks a deploy today: dependency install, `typecheck:scripts`, `test:scripts`, `test:web`, `typecheck:tests`, `build:posts`, the web typecheck, and the wrangler dry run. Coverage is deliberately narrow and aimed at the highest-consequence paths — the build pipeline, schema resolution, and the operations console — rather than broad. Add tests where a silent regression would ship, not to raise a number.
+What blocks a deploy today: dependency install, `typecheck:scripts`, `npm test`, `typecheck:tests`, `build:posts`, `typecheck:site`, and the wrangler dry run. Coverage is deliberately narrow and aimed at the highest-consequence paths — the build pipeline, schema resolution, and the operations console — rather than broad. Add tests where a silent regression would ship, not to raise a number.
 
 ## TypeScript And Node.js Changes
 
@@ -106,7 +103,7 @@ What blocks a deploy today: dependency install, `typecheck:scripts`, `test:scrip
 - Prefer project-local types, schemas, utilities, and service patterns before introducing new abstractions.
 - Treat external data as a trust boundary. Validate or narrow request input, environment bindings, API responses, frontmatter, and admin-facing data before relying on it.
 - Keep async control flow explicit. Await or return promises intentionally, handle failures at the appropriate boundary, and clean up resources or timeouts where the change introduces them.
-- Runtime code under `web/src/` must remain compatible with the Cloudflare Worker deployment model. Keep Node-only assumptions in scripts unless the existing Worker configuration clearly supports them.
+- Runtime code under `src/` must remain compatible with the Cloudflare Worker deployment model. Keep Node-only assumptions in scripts unless the existing Worker configuration clearly supports them.
 - Use npm and the repository's existing workspace scripts. Do not switch package managers or invent alternate command paths when an existing script covers the workflow.
 - Add dependencies deliberately. Prefer existing dependencies or platform APIs where they fit, and verify package compatibility with the relevant runtime before changing package manifests.
 - Scale verification to the risk of the change. Run the smallest relevant existing checks first, broaden verification for shared or user-facing behavior, and state clearly when a relevant check is unavailable or was not run.
@@ -117,7 +114,7 @@ There is none, and reintroducing one needs a change request. `CR-018` decided th
 
 - The deployed Worker holds no credentials. It renders public content from the generated `posts-data.ts` and nothing else.
 - Notes are written in a Claude conversation ("post this") and land as a pull request on `mylifeindigital.content`. Content reaches the site through Git and `deploy.yml`, never through the Worker.
-- Do not add a GitHub token, a Cloudflare Access allowlist, or an OpenAI key to `wrangler.toml` or Worker secrets without a change request stating what runtime need they serve. Build-time credentials belong in `web/scripts/` and the local `.env`.
+- Do not add a GitHub token, a Cloudflare Access allowlist, or an OpenAI key to `wrangler.toml` or Worker secrets without a change request stating what runtime need they serve. Build-time credentials belong in `scripts/` and the local `.env`.
 - `CR-030` may add a read-only operations console. It reports deployment state and pipeline warnings; it does not read or write content files.
 
 ## Issues and the Board
@@ -157,25 +154,15 @@ Keep commits coherent and reviewable. Avoid mixing unrelated cleanup with featur
 
 ## Release Management
 
-Use separate changelogs for separate scopes:
+There is one changelog, `CHANGELOG.md`, and one version, in `package.json`. The repository-level changelog kept before 0.17.0 is archived at `docs/archive/repository-changelog.md`.
 
-- Root `CHANGELOG.md` tracks repository-level changes such as docs, process, planning, workspace structure, and agent guidance.
-- `web/CHANGELOG.md` tracks web app runtime, feature, deployment, and user-facing changes.
+When a change touches the site (code, build, deployment, anything a visitor could notice):
 
-When completing features or fixes for the web app:
-
-1. Bump the version in `web/package.json`. It is the only place the version is
-   written; `web/src/version.ts` was deleted by `CR-030` precisely because this
-   step named two files and one of them was always the one that got missed —
-   it sat unread at `0.5.1` against a `0.10.0` package. The build stamp reads
-   `package.json` at build time, so there is nothing to keep in step.
-2. Add an entry to `web/CHANGELOG.md` using the existing changelog format.
+1. Bump the version in `package.json`. It is the only place the version is written; the build stamp reads it at build time.
+2. Add an entry to `CHANGELOG.md` using the existing format.
 3. Include the version bump and the changelog in the commit.
 
-For docs-only, process-only, planning, or agent-guidance changes:
-
-1. Add an entry to root `CHANGELOG.md`.
-2. Do not bump the web app version unless the user asks.
+For docs-only, process-only, planning, or agent-guidance changes, add a short entry under the current version's heading (or a dated heading) without bumping the version.
 
 ## Git And Generated Files
 

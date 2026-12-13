@@ -34,5 +34,5 @@ name = "mylifeindigital-web-staging"
 
 # This Worker has no secrets. CR-029 removed the admin dashboard and with it
 # the only runtime credentials the site ever held. The [vars] above are public
-# values that appear in rendered pages. Content builds run in web/scripts/ at
+# values that appear in rendered pages. Content builds run in scripts/ at
 # build time and read their settings from .env, never from a Worker binding — keep it that way unless a change request says why.

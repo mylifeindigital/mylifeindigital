@@ -141,3 +141,13 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
+
+# Generated at build time by scripts/build-posts.ts
+src/utils/posts-data.ts
+src/utils/build-data.ts
+
+# Wrangler
+.wrangler/
+.dev.vars
+# CI wrangler dry-run output (app-ci.yml)
+.wrangler-ci-dist/
