@@ -37,8 +37,3 @@ name = "mylifeindigital-web-staging"
 # values that appear in rendered pages. Image generation and content builds run
 # in web/scripts/ at build time and read their credentials from .env, never
 # from a Worker binding — keep it that way unless a change request says why.
-
-# R2 bucket for generated images
-[[r2_buckets]]
-binding = "IMAGES_BUCKET"
-bucket_name = "mylifeindigital-images"

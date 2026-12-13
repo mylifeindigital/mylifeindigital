@@ -33,7 +33,7 @@ There is exactly one implementation of each. `CR-012` removed a second, uncalled
 
 `CR-011` deferred one concrete decision to `CR-012`: whether browser-worker preview should keep the `fs.readFileSync` shim for `gray-matter`, replace it, or wait.
 
-**Deferred, with a named trigger.** Browser-worker preview existed for the admin editor, which `CR-029` deleted. `web/src/workers/preview-worker.ts` and `browser-preview.ts` remain, but their only caller is `npm run preview-worker:poc`, a spike harness. The question returns when the Electron content operations app (`CR-005`, `CR-006`) needs a preview surface — and not before, because until then there is no consumer to design for.
+**Closed: nothing left to decide.** Browser-worker preview existed for the admin editor, which `CR-029` deleted, and was kept afterwards only for the Electron content operations app (`CR-005`, `CR-006`). That direction was dropped in #83 (notes now start from a Claude conversation), so #82 removed `preview-worker.ts`, `browser-preview.ts` and their spike scripts. If a preview surface is ever needed again, they are in git history.
 
 ## Related Pages
 
