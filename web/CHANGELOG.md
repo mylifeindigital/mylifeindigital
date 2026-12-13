@@ -4,6 +4,16 @@ All notable changes to the web app will be documented in this file.
 
 
 
+## 0.16.2 — 2026-12-13
+
+### Removed
+
+- **The image generator** (#82, #90: notes get no generated pictures). `scripts/generate-images.ts` and the helpers only it used (`config/image-gen.ts`, `utils/cloudflare-ai.ts`, `r2-storage.ts`, `image-resize.ts`, `image-frontmatter.ts`, `draft-selection.ts`, `image-log.ts` and their tests), the `generate:images` script, the `@aws-sdk/client-s3` and `sharp` packages, and the image credentials in `web/.env.example`. Nothing changes for visitors: pictures that already exist are front matter and still load from `images.mylifeindigital.co.za`.
+
+### Changed
+
+- `image-log.json`, the record of what was generated, moved from `web/scripts/` to `docs/archive/`.
+
 ## 0.16.1 — 2026-12-13
 
 ### Removed

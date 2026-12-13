@@ -6,6 +6,7 @@ Repository-level changes for `mylifeindigital`. Web app release changes are trac
 
 ### Changed
 
+- `AGENTS.md` and the content-pipeline wiki page drop the image generation instructions (#82), and `image-log.json` moved to `docs/archive/`.
 - The markdown-parser wiki page closes the deferred browser-preview question: the preview code it was about is removed in #82.
 
 - The root `README.md`, which is also the GitHub profile page, is rewritten as a short front page for My Life In Digital, in line with the note "The site is for me": perspectives written down and tried in small dated steps, ideas with verdicts, and where some of it went (the Golden Valley stories, the site) (#80). The Technical Growth Log sections (Current Focus, Active Workstreams, milestones, philosophy) and the `story-crafter` link are gone.

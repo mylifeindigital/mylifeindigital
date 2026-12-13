@@ -58,28 +58,9 @@ npm run typecheck:scripts
 npm run typecheck:web-scripts
 npm run typecheck:web
 npm run typecheck:tests
-
-# Image generation
-cd web && npm run generate:images -- posts/
 ```
 
-Image generation happens **at publication time, not draft time**. A `draft: true`
-post is excluded from the build entirely, so an image generated for one cannot be
-rendered by anything; `generate:images` skips drafts and says so, and
-`--include-drafts` releases them (CR-035). Always scope a run — `posts/` rather
-than a bare invocation — because the script walks every directory under
-`CONTENT_DIR`.
-
-Generated URLs are written into the content's own frontmatter and committed in
-`mylifeindigital.content` (CR-034). Frontmatter is the only thing the site
-reads, and an existing `image:` is the only reason a run skips an item — so to
-replace an image, delete the `image`, `imageMobile`, and `imageAlt` lines and
-run again. There is no `--force`.
-
-`web/scripts/image-log.json` is an append-only record of what was generated,
-when, and from which prompt (CR-014). Nothing reads it and no build consults it;
-it is committed only because it is the one artifact here that cannot be
-regenerated. Never rewrite or prune it, and never restore a lookup from it.
+Notes get no generated pictures (#90). The image generator was removed in #82; pictures that already exist stay as `image:` front matter in `mylifeindigital.content` and are served from `images.mylifeindigital.co.za`. `docs/archive/image-log.json` records what was generated before then. Nothing reads it; do not edit it.
 
 Production is deployed only by `.github/workflows/deploy.yml` (CR-019), which assembles both repositories; `.github/DEPLOYMENT.md` is the runbook for deploying, redeploying, rolling back, and diagnosing failures. There is no local deploy command — the `deploy` scripts were removed in CR-025 so the single deployment path is structural rather than a convention. Do not add one back, and do not run `wrangler deploy` by hand; use the workflow's manual dispatch with explicit refs instead.
 

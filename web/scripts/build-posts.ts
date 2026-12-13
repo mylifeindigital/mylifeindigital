@@ -8,9 +8,9 @@
  * Usage:
  *   npm run build:posts
  *
- * This build never generates images. Image URLs arrive as ordinary frontmatter,
- * written into the content by `npm run generate:images` (CR-034), so the
- * deployed site needs no image machinery and no credentials to render them.
+ * This build never generates images. Image URLs arrive as ordinary frontmatter
+ * (CR-034), so the deployed site needs no image machinery and no credentials
+ * to render them.
  */
 
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, statSync, appendFileSync } from 'fs';
@@ -52,9 +52,8 @@ const __dirname = dirname(__filename);
 // Parse command line arguments
 const args = process.argv.slice(2);
 
-// Image generation deliberately does not live here (CR-034). `npm run
-// generate:images` owns it, and writes its URLs into content frontmatter, so a
-// build only ever reads them like any other metadata.
+// Image URLs are ordinary frontmatter (CR-034); a build reads them like any
+// other metadata.
 let validationProcessor: ValidationProcessor | null = null;
 
 const standalonePageSources = [

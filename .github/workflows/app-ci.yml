@@ -85,9 +85,8 @@ jobs:
         working-directory: web
         env:
           CONTENT_DIR: ${{ github.workspace }}/content-repo/content
-        # build:posts has no image mode to opt out of any more (CR-034). Image
-        # URLs are frontmatter, written into the content by `generate:images`,
-        # so no build anywhere depends on OpenAI credentials or credits.
+        # build:posts has no image step (CR-034, #82). Image URLs are plain
+        # front matter, so no build depends on image credentials.
         run: npm run build:posts
 
       - name: Type-check web app
