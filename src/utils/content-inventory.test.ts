@@ -39,13 +39,13 @@ describe('deriveInventory', () => {
     it('counts each section', () => {
         const inventory = deriveInventory(
             siteContent([
-                section('posts', 'Posts', ['a', 'b']),
+                section('notes', 'Notes', ['a', 'b']),
                 section('technical-sessions', 'Technical Sessions', ['w1', 'w2', 'w3']),
             ])
         );
 
         assert.deepEqual(inventory.sections, [
-            { slug: 'posts', title: 'Posts', published: 2 },
+            { slug: 'notes', title: 'Notes', published: 2 },
             { slug: 'technical-sessions', title: 'Technical Sessions', published: 3 },
         ]);
         assert.equal(inventory.totalPublished, 5);
@@ -56,7 +56,7 @@ describe('deriveInventory', () => {
         // folding it into the total would make the number disagree with the
         // sections printed beside it.
         const inventory = deriveInventory(
-            siteContent([section('posts', 'Posts', ['a'])], [item('pages', 'about')])
+            siteContent([section('notes', 'Notes', ['a'])], [item('pages', 'about')])
         );
 
         assert.equal(inventory.totalPublished, 1);
@@ -67,10 +67,10 @@ describe('deriveInventory', () => {
         // These agree in every real build. Summing the rows means the console
         // can never print a total that contradicts the rows above it, whatever
         // happens upstream.
-        const sections = [section('posts', 'Posts', ['a', 'b'])];
+        const sections = [section('notes', 'Notes', ['a', 'b'])];
         const inconsistent: SiteContent = {
             sections,
-            allItems: [...sections[0].items, item('posts', 'ghost')],
+            allItems: [...sections[0].items, item('notes', 'ghost')],
             standalonePages: [],
         };
 

@@ -26,11 +26,11 @@ describe('schema composition', () => {
     });
 
     it('lets a container replace a base rule outright', () => {
-        // `date` is optional at the base; posts require it. The replacement is
+        // `date` is optional at the base; notes require it. The replacement is
         // wholesale rather than a per-property merge, so the container rule is
         // exactly what it declares.
         assert.equal(baseContentSchema.fields.date.required, undefined);
-        assert.equal(contentValidationSchemas.posts.fields.date.required, true);
+        assert.equal(contentValidationSchemas.notes.fields.date.required, true);
     });
 
     it('does not mutate the base when extending', () => {
@@ -43,11 +43,11 @@ describe('schema composition', () => {
 
 describe('schema lookup', () => {
     it('returns the declared schema for a known container', () => {
-        assert.equal(getValidationSchema('posts'), contentValidationSchemas.posts);
+        assert.equal(getValidationSchema('notes'), contentValidationSchemas.notes);
     });
 
     it('falls back to the base alone for an undeclared container', () => {
-        // Inheriting posts' rules would demand a date from a section that has
+        // Inheriting notes' rules would demand a date from a section that has
         // no such concept.
         const schema = getValidationSchema('recipes');
 

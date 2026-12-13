@@ -4,7 +4,7 @@ import { Article } from './Article.js';
 import type { ContentItem } from '../utils/markdown.js';
 
 function note(metadata: ContentItem['metadata']): ContentItem {
-    return { slug: 'a-note', section: 'posts', metadata, content: 'Text.', html: '<p>Text.</p>' };
+    return { slug: 'a-note', section: 'notes', metadata, content: 'Text.', html: '<p>Text.</p>' };
 }
 
 describe('Article (#82): one shape for every note and page', () => {

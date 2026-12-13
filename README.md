@@ -21,7 +21,7 @@ Be wrong till you are right.
 
 - **Golden Valley bedtime stories.** A bedtime problem at home became a series
   of bedtime stories with pictures, one story at a time.
-  [How it started](https://mylifeindigital.co.za/posts/golden-valley-one-problem-start-to-finish)
+  [How it started](https://mylifeindigital.co.za/notes/golden-valley-one-problem-start-to-finish)
   · [The stories](https://stories.mylifeindigital.co.za/)
 - **This site.** The notes and ideas themselves, in date order.
   [mylifeindigital.co.za](https://mylifeindigital.co.za)

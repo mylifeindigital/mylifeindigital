@@ -14,7 +14,7 @@ import { FrontmatterProcessor } from './FrontmatterProcessor.js';
 import { DraftFilterProcessor } from './DraftFilterProcessor.js';
 import { ValidationProcessor } from './ValidationProcessor.js';
 
-function validate(markdown: string, section = 'posts', slug = 'a-slug') {
+function validate(markdown: string, section = 'notes', slug = 'a-slug') {
     const processor = new ValidationProcessor();
     const pipeline = new MarkdownProcessingPipeline()
         .use(new FrontmatterProcessor())
@@ -54,7 +54,7 @@ describe('required fields', () => {
         assert.equal(issues.length, 1);
         assert.equal(issues[0].field, 'date');
         assert.equal(issues[0].rule, 'required');
-        assert.equal(issues[0].container, 'posts');
+        assert.equal(issues[0].container, 'notes');
     });
 
     it('reports a missing title, which FrontmatterProcessor masks with the slug', async () => {
@@ -62,7 +62,7 @@ describe('required fields', () => {
         // runs, so absence has to be inferred from it matching the slug.
         const { issues } = await validate(
             frontmatter(['date: 2026-08-09', 'author: Fred']),
-            'posts',
+            'notes',
             'no-title-here'
         );
 
@@ -72,7 +72,7 @@ describe('required fields', () => {
     });
 
     it('reports every violation in one pass, not just the first', async () => {
-        const { issues } = await validate(frontmatter(['season: 1']), 'posts', 'bare');
+        const { issues } = await validate(frontmatter(['season: 1']), 'notes', 'bare');
 
         assert.deepEqual(
             issues.map(issue => issue.field).sort(),
@@ -160,7 +160,7 @@ describe('ordering guarantees', () => {
         // and stops the chain, so the validator never sees it.
         const { outcome, issues } = await validate(
             frontmatter(['draft: true'], 'Unfinished.'),
-            'posts',
+            'notes',
             'wip'
         );
 
@@ -195,13 +195,13 @@ describe('issue accumulation', () => {
             .use(new DraftFilterProcessor())
             .use(processor);
 
-        await pipeline.process(frontmatter(['title: One']), 'posts/one.md', 'one', 'posts');
-        await pipeline.process(frontmatter(['title: Two']), 'posts/two.md', 'two', 'posts');
+        await pipeline.process(frontmatter(['title: One']), 'notes/one.md', 'one', 'notes');
+        await pipeline.process(frontmatter(['title: Two']), 'notes/two.md', 'two', 'notes');
 
         assert.equal(processor.issues.length, 2, 'two items, each missing a date');
         assert.deepEqual(
             [...new Set(processor.issues.map(i => i.filePath))],
-            ['posts/one.md', 'posts/two.md']
+            ['notes/one.md', 'notes/two.md']
         );
     });
 

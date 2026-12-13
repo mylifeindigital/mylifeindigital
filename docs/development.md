@@ -13,7 +13,7 @@ The published site is assembled from two repositories (`CR-007`, `CR-020`):
 | Repository | Owns | Notes |
 | --- | --- | --- |
 | [`mylifeindigital`](https://github.com/mylifeindigital/mylifeindigital) (this one) | Application code, content pipeline, deployment, docs wiki | Public |
-| [`mylifeindigital.content`](https://github.com/mylifeindigital/mylifeindigital.content) | Publishable Markdown — `index.md`, `pages/`, `posts/` | Private |
+| [`mylifeindigital.content`](https://github.com/mylifeindigital/mylifeindigital.content) | Publishable Markdown — `index.md`, `pages/`, `notes/` | Private |
 
 Rule of thumb: everything you can **read** on the site lives in the content
 repository; everything that **turns it into a site** lives here. The
@@ -119,7 +119,7 @@ with actionable guidance when it is unset or points at a missing directory,
 rather than silently building an empty site.
 
 `CONTENT_DIR` points at the directory that *contains* the section folders
-(`pages/`, `posts/`) and `index.md`. Relative values
+(`pages/`, `notes/`) and `index.md`. Relative values
 resolve against this repository's root.
 
 ---

@@ -8,6 +8,8 @@ import { statusRoute } from './routes/status.js';
 import { notFoundRoute } from './routes/not-found.js';
 import { type Env, getConfig } from './config.js';
 import { noindexOffProduction } from './middleware/noindex.js';
+import { renamedSectionTarget } from './utils/renamed-sections.js';
+import { getSectionBySlug } from './utils/post-cache.js';
 
 // Create app with environment bindings type
 const app = new Hono<{ Bindings: Env }>();
@@ -51,14 +53,25 @@ app.get('/stories/*', (c) => c.redirect(STORY_READER_URL, 301));
 app.get('/technical-sessions', (c) => c.redirect('/', 301));
 app.get('/technical-sessions/*', (c) => c.redirect('/', 301));
 
-// Section listing route (e.g., /posts)
+// Posts became Notes. Old /posts links keep working (301 to /notes).
+// Registered before /:section, like the redirects above.
+app.get('/posts/*', (c, next) => {
+    const target = renamedSectionTarget(c.req.path, (slug) => getSectionBySlug(slug) !== null);
+    return target ? c.redirect(target, 301) : next();
+});
+app.get('/posts', (c, next) => {
+    const target = renamedSectionTarget(c.req.path, (slug) => getSectionBySlug(slug) !== null);
+    return target ? c.redirect(target, 301) : next();
+});
+
+// Section listing route (e.g., /notes)
 app.get('/:section', (c) => {
     const section = c.req.param('section');
     const page = sectionRoute(section, getConfig(c.env));
     return page ? c.render(page) : c.notFound();
 });
 
-// Individual content item route (e.g., /posts/my-article)
+// Individual content item route (e.g., /notes/my-note)
 app.get('/:section/:slug', (c) => {
     const section = c.req.param('section');
     const slug = c.req.param('slug');
