@@ -1,4 +1,4 @@
-// Type-checking program for the web tests (CR-023).
+// Type-checking program for the tests under src/ (CR-023).
 //
 // Identical to tsconfig.json except that it admits Node's type definitions and
 // stops excluding *.test.ts(x). Tests run under `tsx --test` on Node, not in a

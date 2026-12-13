@@ -1,31 +1,31 @@
 {
   "name": "mylifeindigital",
-  "version": "1.0.0",
+  "version": "0.17.0",
   "private": true,
+  "description": "My Life In Digital: a Hono site on Cloudflare Workers",
   "type": "module",
-  "description": "My Life In Digital monorepo",
-  "workspaces": [
-    "web"
-  ],
   "scripts": {
-    "build": "npm run build --workspaces",
-    "build:web": "npm run build --workspace=web",
-    "test": "npm run test:scripts && npm run test:web",
-    "test:scripts": "tsx --test scripts/content/*.test.ts web/scripts/utils/*.test.ts",
-    "test:web": "npm test --workspace=web",
-    "typecheck": "npm run typecheck:scripts && npm run typecheck:web-scripts && npm run typecheck:web && npm run typecheck:tests",
-    "typecheck:scripts": "tsc",
-    "typecheck:tests": "npm run typecheck:tests --workspace=web",
-    "typecheck:web-scripts": "tsc --noEmit --project web/tsconfig.scripts.json",
-    "typecheck:web": "npm run typecheck --workspace=web"
+    "dev": "wrangler dev",
+    "build": "npm run build:posts && tsc --noEmit",
+    "build:posts": "tsx scripts/build-posts.ts",
+    "test": "tsx --test \"src/**/*.test.ts\" \"src/**/*.test.tsx\" \"scripts/**/*.test.ts\"",
+    "test:watch": "tsx --test --watch \"src/**/*.test.ts\" \"src/**/*.test.tsx\" \"scripts/**/*.test.ts\"",
+    "typecheck": "npm run typecheck:scripts && npm run typecheck:tests && npm run typecheck:site",
+    "typecheck:scripts": "tsc --noEmit --project tsconfig.scripts.json",
+    "typecheck:tests": "tsc --noEmit --project tsconfig.test.json",
+    "typecheck:site": "tsc --noEmit"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "license": "MIT",
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "hono": "^4.6.11",
+    "marked": "^16.0.1"
+  },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241205.0",
     "@types/node": "^25.0.3",
-    "ts-node": "^10.9.2",
     "tsx": "^4.22.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^3.99.0"
   }
 }

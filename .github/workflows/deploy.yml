@@ -99,13 +99,13 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install locked dependencies (root workspaces)
+      - name: Install locked dependencies
         run: npm ci
 
-      - name: Validate (types and script tests)
+      - name: Validate (types and tests)
         run: |
           npm run typecheck:scripts
-          npm run test:scripts
+          npm test
 
       # Resolve the two commits ONCE, before the build (CR-030).
       #
@@ -122,17 +122,14 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Generate content data (posts-data.ts)
-        working-directory: web
         env:
           CONTENT_DIR: ${{ github.workspace }}/content-repo/content
         run: npm run build:posts
 
-      - name: Type-check web app
-        working-directory: web
-        run: npx tsc --noEmit
+      - name: Type-check the site
+        run: npm run typecheck:site
 
       - name: Deploy with Wrangler
-        working-directory: web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

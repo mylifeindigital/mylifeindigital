@@ -96,10 +96,17 @@ in whichever repository caused the problem, or the fix itself.
 Rolling back one repository is normal — pin the offending one to its last-good SHA and leave
 the other on `main`.
 
+**Rolling the app back past 0.17.0.** Version 0.17.0 (#82) moved the site out of `web/` to
+the repository root, and this workflow now runs every step at the root. An `app_ref` from
+before that move has no root `build:posts` script, so the run fails before deploying
+(nothing breaks; the current Worker keeps serving). To deploy such a commit, tag it and run
+the workflow *from that tag* ("Use workflow from" in the Run workflow menu), so the old
+workflow file with its `working-directory: web` steps is used.
+
 ## When a deployment fails
 
 The deploy step runs last, after dependency install, type checks, script tests,
-content generation, and the web type check. A failure in any earlier step
+content generation, and the site type check. A failure in any earlier step
 means **nothing was deployed** and the previous Worker is still serving. Fix forward; no
 rollback is needed.
 
@@ -114,7 +121,7 @@ Where to look, in order:
    exactly which two commits were being assembled.
 3. **Reproduce locally** against the same refs — this is the same pipeline CI runs:
    ```bash
-   cd web && npm run build:posts
+   npm run build:posts
    ```
 
 Failure modes worth recognising:

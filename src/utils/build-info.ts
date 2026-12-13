@@ -7,7 +7,7 @@
  * shape of the answer the deployment gives about itself.
  *
  * The values live in the generated `build-data.ts`, which is written by
- * `web/scripts/build-posts.ts` in the same run that writes `posts-data.ts` and
+ * `scripts/build-posts.ts` in the same run that writes `posts-data.ts` and
  * is git-ignored for the same reason.
  *
  * Note what this deliberately cannot say: whether the *last* deployment
@@ -41,7 +41,7 @@ export interface BuildInfo {
     /** When the build that produced this bundle ran, ISO 8601. */
     builtAt: string;
 
-    /** `web/package.json` version at build time. */
+    /** `package.json` version at build time. */
     version: string;
 
     /**

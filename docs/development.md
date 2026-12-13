@@ -33,14 +33,17 @@ content repository is the single source of truth for what has been written.
 ## Repository Structure
 
 ```
-/web              → Cloudflare Workers site (Hono + TypeScript)
-/scripts          → content-dir.ts: where the build finds the content checkout
+/src              → The site: Hono on Cloudflare Workers (routes, components, pipeline)
+/public           → Static assets (styles, favicon)
+/scripts          → The content build (build-posts.ts) and content-dir.ts
 /content          → Placeholder only — publishable Markdown lives in mylifeindigital.content
 /docs             → Git-backed LLM wiki for non-published repository knowledge
 /change-requests  → Archive of the old CR-xxx requests; new work is GitHub issues
 /.github          → Pull-request validation and the single production deployment workflow
 /AGENTS.md        → Canonical coding-agent guide
-/CHANGELOG.md     → Repository-level changelog
+/CHANGELOG.md     → The changelog (one, for everything)
+/package.json     → The one package; every command runs from here
+/wrangler.toml    → Worker configuration
 ```
 
 `docs/` (including this page) and the `change-requests/` archive are working memory for building the site, not
@@ -86,24 +89,17 @@ repositories you work on to `folders`.
 
 ### 3. Install dependencies
 
-This repository is managed as an npm workspace from the repo root. Install from
-the root only:
+This repository is one npm package. Install and add dependencies from the root:
 
 ```bash
 npm install
+npm install <package>
 ```
 
-When adding package-specific dependencies, target the workspace explicitly:
-
-```bash
-npm install <package> --workspace=web
-```
-
-Avoid package-local installs inside `web`; update
-dependencies through the workspace command above so the root
-`package-lock.json` stays in sync — it is the only lockfile. A second one used
-to live in `web/` for Cloudflare builds that treated `web` as the project root;
-that build path is gone (`CR-025`), and one lockfile cannot drift from itself.
+The root `package-lock.json` is the only lockfile. Until 0.17.0 (#82) the site
+lived in a `web/` workspace; if your checkout still has a `web/` folder with
+`node_modules`, `.env` or `.dev.vars` in it, move `.dev.vars` to the root and
+delete the rest.
 
 ### 4. Point content tooling at your content checkout
 
@@ -120,8 +116,7 @@ path, and `CONTENT_DIR` is **required** (`CR-021`). Every tool that reads or
 writes publishable Markdown resolves it through `scripts/content/content-dir.ts`
 — the `CONTENT_DIR` environment variable first, then the root `.env` — and fails
 with actionable guidance when it is unset or points at a missing directory,
-rather than silently building an empty site. `web/.env` is web-specific and is
-never consulted for the content path.
+rather than silently building an empty site.
 
 `CONTENT_DIR` points at the directory that *contains* the section folders
 (`pages/`, `posts/`) and `index.md`. Relative values
@@ -132,13 +127,13 @@ resolve against this repository's root.
 ## Local Build And Preview
 
 ```bash
-cd web && npm run build:posts # read CONTENT_DIR, generate embedded content
-cd web && npm run dev         # local Worker
+npm run build:posts   # read CONTENT_DIR, generate embedded content
+npm run dev           # local Worker on http://localhost:8787
 ```
 
 The Worker has no filesystem at runtime, so content is embedded at build time:
 `build:posts` reads Markdown from `CONTENT_DIR` and generates
-`web/src/utils/posts-data.ts`. Edits in the content repository are only visible
+`src/utils/posts-data.ts`. Edits in the content repository are only visible
 after a rebuild.
 
 ---
@@ -150,6 +145,23 @@ the note (front matter is only `title` and `date`) and opens a pull request on
 `mylifeindigital.content`. Merging it deploys the site. Editing a file in the
 content checkout by hand works too; there are no draft or date scripts any more
 (removed in #82).
+
+A post needs only a title and a date:
+
+```markdown
+---
+title: "My Post Title"
+date: "2026-12-13"
+verdict: no            # optional: yes, no, later or done (the Ideas doc's words)
+why: "One line on why" # optional: shown next to the verdict
+---
+
+Your markdown content here...
+```
+
+`author`, `tags` and a hero `image` are optional too. A post with a `verdict`
+shows a small badge on its card and its page; any other word is reported by the
+content checks and not shown.
 
 ### Update dates
 

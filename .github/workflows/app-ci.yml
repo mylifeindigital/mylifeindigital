@@ -1,7 +1,7 @@
 # App CI — CR-019 phase 1 (validation only, never deploys).
 #
 # Proves that a checkout of this repository can install locked dependencies,
-# pass tests and type checks, generate web/src/utils/posts-data.ts, and bundle
+# pass tests and type checks, generate src/utils/posts-data.ts, and bundle
 # the Worker — without deploying and without any credentials or secrets.
 #
 # Content source: publishable Markdown lives in mylifeindigital.content
@@ -53,46 +53,34 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install locked dependencies (root workspaces)
+      - name: Install locked dependencies
         run: npm ci
 
-      - name: Type-check root scripts
+      # scripts/ holds the entire content build (build-posts.ts and its helpers).
+      - name: Type-check build scripts
         run: npm run typecheck:scripts
 
-      # web/scripts/ holds the entire content build and was covered by no
-      # tsconfig at all until CR-034: web/tsconfig.json excludes `scripts`, and
-      # the root program excludes `web`. The first run of this program found a
-      # standing type error in build-posts.ts.
-      - name: Type-check web build scripts
-        run: npm run typecheck:web-scripts
-
-      - name: Run script tests
-        run: npm run test:scripts
-
-      # Web tests run before any content step on purpose: nothing in their import
+      # Tests run before any content step on purpose: nothing in their import
       # graph reaches the generated posts-data.ts, so they need neither the
       # content checkout nor build:posts, and they fail fast when they fail.
-      - name: Run web tests
-        run: npm run test:web
+      - name: Run tests
+        run: npm test
 
-      # Tests are type-checked by their own program (web/tsconfig.test.json).
+      # Tests under src/ are type-checked by their own program (tsconfig.test.json).
       # The Worker program below excludes them so that it can keep admitting only
       # workers-types — which is what makes a stray Node global in src/ an error.
-      - name: Type-check web tests
+      - name: Type-check tests
         run: npm run typecheck:tests
 
       - name: Generate content data (posts-data.ts)
-        working-directory: web
         env:
           CONTENT_DIR: ${{ github.workspace }}/content-repo/content
         # build:posts has no image step (CR-034, #82). Image URLs are plain
         # front matter, so no build depends on image credentials.
         run: npm run build:posts
 
-      - name: Type-check web app
-        working-directory: web
-        run: npx tsc --noEmit
+      - name: Type-check the site
+        run: npm run typecheck:site
 
       - name: Prove the Worker bundles (wrangler dry run)
-        working-directory: web
         run: npx wrangler deploy --dry-run --outdir=.wrangler-ci-dist

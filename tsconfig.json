@@ -1,16 +1,25 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "lib": ["ES2020"],
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "hono/jsx",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
     "resolveJsonModule": true,
-    "noEmit": true
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types"]
   },
-  "include": ["scripts/**/*"],
-  "exclude": ["node_modules", "web"]
+  "include": ["src/**/*"],
+  // Tests are colocated with their source but excluded here on purpose. This
+  // program is the Worker program: `types` admits only workers-types, so a
+  // stray `process.env` in a route fails the build. Tests need Node's globals
+  // and `node:test`, so they are type-checked by tsconfig.test.json instead —
+  // which keeps the Worker guardrail intact. Wrangler bundles src/ itself, so
+  // nothing is emitted.
+  "exclude": ["node_modules", "dist", "scripts", "src/**/*.test.ts", "src/**/*.test.tsx"]
 }

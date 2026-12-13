@@ -6,7 +6,7 @@ The content pipeline turns Markdown source files into runtime content for the Cl
 
 - Markdown lives under `content/`.
 - Build scripts read Markdown, frontmatter, and repository metadata.
-- Generated content is written to `web/src/utils/posts-data.ts`.
+- Generated content is written to `src/utils/posts-data.ts`.
 - Runtime routes render from embedded content data.
 
 ## Artifact Boundary
@@ -16,7 +16,7 @@ Three kinds of state exist around the pipeline, and `CR-014` settled which of th
 | State | Where it lives | Tracked | Why |
 | --- | --- | --- | --- |
 | Authored Markdown | `mylifeindigital.content` | yes | canonical, human-written, reviewable as content |
-| Generated TypeScript data | `web/src/utils/posts-data.ts` | no | a pure function of the Markdown, rebuilt on every deploy; committing it would create merge noise and a second source of truth |
+| Generated TypeScript data | `src/utils/posts-data.ts` | no | a pure function of the Markdown, rebuilt on every deploy; committing it would create merge noise and a second source of truth |
 | Generated image state | image URLs in content frontmatter; `docs/archive/image-log.json` | yes | neither is reproducible — see below |
 
 Image state is the interesting case because it splits across both repositories. Since #90 notes get no generated pictures, and #82 removed the generator; what follows describes the pictures that already exist.

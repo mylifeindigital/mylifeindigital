@@ -4,7 +4,7 @@
  * This is the highest-consequence code in the repository: every published file
  * passes through it, and the two things it must never get wrong are publishing
  * a draft and dropping content that should have shipped. The processors are
- * composed here in the same order as `web/scripts/build-posts.ts`, because the
+ * composed here in the same order as `scripts/build-posts.ts`, because the
  * guarantees worth testing are properties of the chain, not of any one
  * processor — DraftFilterProcessor is meaningless without the FrontmatterProcessor
  * that populates the metadata it reads.
