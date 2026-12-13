@@ -30,7 +30,7 @@ function buildInfo(overrides: Partial<BuildInfo> = {}): BuildInfo {
 
 const inventory: ContentInventory = {
     sections: [
-        { slug: 'posts', title: 'Posts', published: 8 },
+        { slug: 'notes', title: 'Notes', published: 8 },
         { slug: 'technical-sessions', title: 'Technical Sessions', published: 5 },
     ],
     totalPublished: 13,
@@ -77,19 +77,19 @@ describe('StatusConsole', () => {
             buildInfo({
                 issues: [
                     {
-                        file: 'posts/why-do-i-build.md',
-                        section: 'posts',
+                        file: 'notes/why-do-i-build.md',
+                        section: 'notes',
                         field: 'author',
                         rule: 'required',
-                        message: 'is required by the "posts" schema',
+                        message: 'is required by the "notes" schema',
                     },
                 ],
             })
         );
 
-        assert.match(html, /posts\/why-do-i-build\.md/);
+        assert.match(html, /notes\/why-do-i-build\.md/);
         assert.match(html, /author/);
-        assert.match(html, /is required by the &quot;posts&quot; schema/);
+        assert.match(html, /is required by the &quot;notes&quot; schema/);
         assert.doesNotMatch(html, /No validation issues/);
     });
 
@@ -97,7 +97,7 @@ describe('StatusConsole', () => {
         const html = render(
             buildInfo({
                 issues: [
-                    { file: 'posts/a.md', section: 'posts', field: 'author', rule: 'required', message: 'is required' },
+                    { file: 'notes/a.md', section: 'notes', field: 'author', rule: 'required', message: 'is required' },
                 ],
             })
         );
@@ -108,7 +108,7 @@ describe('StatusConsole', () => {
     it('counts what the inventory says and totals it once', () => {
         const html = render(buildInfo());
 
-        assert.match(html, /Posts<\/span><span class="status-value">8</);
+        assert.match(html, /Notes<\/span><span class="status-value">8</);
         assert.match(html, /Technical Sessions<\/span><span class="status-value">5</);
         assert.match(html, /Published items<\/span><span class="status-value">13</);
     });

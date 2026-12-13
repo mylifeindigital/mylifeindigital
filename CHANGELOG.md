@@ -4,6 +4,12 @@ All notable changes to My Life In Digital: the site, its build and deployment, a
 
 
 
+## 0.21.0 — 2026-12-13
+
+### Changed
+
+- **Posts are now Notes.** The menu item, section page and addresses follow the content folder, which becomes `content/notes` in the content repository. Old `/posts` and `/posts/<slug>` links answer 301 to `/notes/...` (`src/utils/renamed-sections.ts`, with tests). The redirect only applies once no `posts` folder is left, so the app and the content rename can ship in either order. The validation schema is keyed `notes`.
+
 ## 0.20.0 — 2026-12-13
 
 ### Changed

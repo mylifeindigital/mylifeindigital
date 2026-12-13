@@ -68,14 +68,15 @@ export const baseContentSchema: ContentSchema = {
 };
 
 export const contentValidationSchemas: Record<string, ContentSchema> = {
-    // A post is a short dated note: a title and a date are all it needs (#85).
+    // A note is short and dated: a title and a date are all it needs (#85).
     // Everything else (author, hero image, tags, verdict/why) is optional;
     // an author, when given, must still be a real name and not blank.
-    posts: extend(baseContentSchema, {
+    // The folder was content/posts until Posts became Notes.
+    notes: extend(baseContentSchema, {
         date: { required: true, type: 'date' },
         author: { type: 'string', nonEmpty: true },
     }),
-    // `description` is deliberately absent everywhere: no post has ever
+    // `description` is deliberately absent everywhere: no note has ever
     // carried one, and nothing in src/ renders it. Requiring
     // a field the site ignores would warn on every item forever.
 };

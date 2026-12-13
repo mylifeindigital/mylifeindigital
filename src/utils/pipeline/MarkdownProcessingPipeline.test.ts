@@ -35,7 +35,7 @@ function buildPipeline(): MarkdownProcessingPipeline {
         .use(new HtmlProcessor());
 }
 
-function process(markdown: string, slug = 'a-slug', section = 'posts') {
+function process(markdown: string, slug = 'a-slug', section = 'notes') {
     return buildPipeline().process(markdown, `${section}/${slug}.md`, slug, section);
 }
 
@@ -45,7 +45,7 @@ type OkOutcome = Extract<PipelineOutcome, { status: 'ok' }>;
  * Process and assert the item published, narrowing to the success variant so
  * the assertions below can reach `item` directly.
  */
-async function processOk(markdown: string, slug = 'a-slug', section = 'posts'): Promise<OkOutcome> {
+async function processOk(markdown: string, slug = 'a-slug', section = 'notes'): Promise<OkOutcome> {
     const outcome = await process(markdown, slug, section);
     if (outcome.status !== 'ok') {
         assert.fail(`expected the pipeline to publish, got "${outcome.status}"`);
@@ -188,7 +188,7 @@ describe('pipeline error handling', () => {
                 },
             });
 
-        const outcome = await pipeline.process('---\ntitle: T\n---\nBody.', 'f.md', 'f', 'posts');
+        const outcome = await pipeline.process('---\ntitle: T\n---\nBody.', 'f.md', 'f', 'notes');
 
         assert.equal(outcome.status, 'failed');
         if (outcome.status !== 'failed') return;
@@ -215,7 +215,7 @@ describe('pipeline error handling', () => {
                 },
             });
 
-        const outcome = await pipeline.process('---\ntitle: T\n---\nBody.', 'f.md', 'f', 'posts');
+        const outcome = await pipeline.process('---\ntitle: T\n---\nBody.', 'f.md', 'f', 'notes');
 
         assert.equal(outcome.status, 'failed');
         assert.deepEqual(ran, [], 'no processor may run after a failure');
@@ -229,7 +229,7 @@ describe('pipeline error handling', () => {
             },
         });
 
-        const outcome = await pipeline.process('Body.', 'f.md', 'f', 'posts');
+        const outcome = await pipeline.process('Body.', 'f.md', 'f', 'notes');
 
         assert.equal(outcome.status, 'failed');
         if (outcome.status !== 'failed') return;

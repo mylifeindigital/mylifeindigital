@@ -11,7 +11,7 @@ This file is the canonical guide for coding agents working in this repository. T
 The site is assembled from two repositories (CR-007, CR-020):
 
 - `mylifeindigital` (this repository) - application code, content pipeline, deployment, docs wiki.
-- `mylifeindigital.content` - publishable Markdown (`index.md`, `pages/`, `posts/`).
+- `mylifeindigital.content` - publishable Markdown (`index.md`, `pages/`, `notes/`).
 
 `story-crafter` used to be a third, as the source of a `stories` section. CR-037 removed that section: the Golden Valley stories publish only through story-crafter's own reader at `stories.mylifeindigital.co.za`, and `/stories` here redirects there. Do not reintroduce a dependency on story-crafter without a change request.
 
