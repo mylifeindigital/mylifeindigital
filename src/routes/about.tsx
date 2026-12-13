@@ -1,6 +1,5 @@
 import { Layout } from '../components/Layout.js';
-import { ArticleLayout } from '../components/layouts/ArticleLayout.js';
-import { getSchemaForContent } from '../schemas/content-schemas.js';
+import { Article } from '../components/Article.js';
 import type { AppConfig } from '../config.js';
 import { getAllSections, getStandalonePageBySlug } from '../utils/post-cache.js';
 
@@ -13,14 +12,10 @@ export function aboutRoute(config: AppConfig) {
         return null;
     }
 
-    const layoutOverride = page.metadata.layout as string | undefined;
-    const schema = getSchemaForContent(page.section, layoutOverride);
-
     return (
         <Layout title={`${page.metadata.title} | ${siteTitle}`} siteTitle={siteTitle} sections={sections} socialLinks={socialLinks}>
-            <ArticleLayout
+            <Article
                 item={page}
-                schema={schema}
                 backLink={{
                     href: '/',
                     label: 'Home',

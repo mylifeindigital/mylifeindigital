@@ -14,12 +14,6 @@ interface LayoutProps {
     socialLinks?: SocialLinks;
     preloadImages?: PreloadImage[];
     /**
-     * Section theme from the display schema, emitted on `<body>` so the whole
-     * page — chrome included — is addressable in CSS. Undefined leaves the
-     * attribute off entirely and the page on the default treatment.
-     */
-    theme?: string;
-    /**
      * Keeps a page out of search results. Used by the operations console, which
      * is public but is not part of the site's readable content — indexing it
      * would put build commits in search results for no reader's benefit.
@@ -28,7 +22,7 @@ interface LayoutProps {
     children: any;
 }
 
-export function Layout({ title, siteTitle, sections = [], socialLinks = {}, preloadImages = [], theme, noindex, children }: LayoutProps) {
+export function Layout({ title, siteTitle, sections = [], socialLinks = {}, preloadImages = [], noindex, children }: LayoutProps) {
     const pageTitle = title || siteTitle;
 
     return (
@@ -59,7 +53,7 @@ export function Layout({ title, siteTitle, sections = [], socialLinks = {}, prel
                 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
                 <link rel="stylesheet" href="/styles/main.css" />
             </head>
-            <body data-theme={theme}>
+            <body>
                 <header>
                     <div class="container header-content">
                         <a href="/" class="logo-link">

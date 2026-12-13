@@ -4,7 +4,7 @@
  *
  * The defect this guards against is not a crash — it is silence. Between
  * 2026-08-02 and 2026-08-10 the production build ran a pipeline with no image
- * processor, `metadata.image` was therefore never set, and all three layouts
+ * processor, `metadata.image` was therefore never set, and all three layouts of the time
  * guard on it. Fifteen images sat live in R2 while every page rendered without
  * one, and nothing failed.
  *

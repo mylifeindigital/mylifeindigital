@@ -62,7 +62,7 @@ The build-time content pipeline reads Markdown files from the resolved `CONTENT_
 Pipeline processor order:
 
 ```text
-Frontmatter -> GitDate -> Exclude -> ImageGenerator -> AST -> TOC -> HTML
+Frontmatter -> DraftFilter -> Validation -> Exclude -> AST -> TOC -> HTML
 ```
 
 Runtime routes live in `src/routes/`:
@@ -70,9 +70,9 @@ Runtime routes live in `src/routes/`:
 - `index.tsx` - Home page.
 - `[section]/index.tsx` - Section listing pages.
 - `[section]/[slug].tsx` - Individual content pages.
-- `admin/` - Admin dashboard and API routes.
+- `about.tsx`, `status.tsx`, `not-found.tsx` - About page, the read-only operations console, the 404 page.
 
-Section rendering is schema-driven through `src/schemas/content-schemas.ts`. Layout components live in `src/components/layouts/`.
+Every note and page renders through one component, `src/components/Article.tsx`: title, date, author when given, verdict badge, text. There are no per-section display schemas or layout registry (removed in #82); `layout:` front matter is ignored. The content checks live in `src/schemas/content-validation-schemas.ts` and only warn.
 
 ## Site Conventions
 

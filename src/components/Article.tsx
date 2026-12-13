@@ -1,20 +1,18 @@
 /**
- * ArticleLayout - Standard blog post/essay layout
+ * Article: how every note and page renders (#82).
  *
- * A clean, reading-focused layout for regular prose content.
- * Emphasizes readability with minimal distractions.
- * Includes a TOC sidebar for navigation on longer articles.
+ * There is one shape. The title, then the date, update date and author when
+ * the front matter has them, then the verdict badge, then the text. A table
+ * of contents appears beside longer pieces that have headings.
  */
 
 import { raw } from 'hono/html';
-import type { ContentItem, Section, TocEntry } from '../../utils/markdown.js';
-import type { DisplaySchema } from '../../schemas/content-schemas.js';
-import { Verdict } from '../Verdict.js';
+import type { ContentItem, Section, TocEntry } from '../utils/markdown.js';
+import { Verdict } from './Verdict.js';
 
-interface ArticleLayoutProps {
+interface ArticleProps {
   item: ContentItem;
   section?: Section;
-  schema: DisplaySchema;
   backLink?: {
     href: string;
     label: string;
@@ -58,7 +56,7 @@ function TocSidebar({ toc }: { toc?: TocEntry[] }) {
   );
 }
 
-export function ArticleLayout({ item, section, schema, backLink }: ArticleLayoutProps) {
+export function Article({ item, section, backLink }: ArticleProps) {
   const hasToc = item.toc && item.toc.length > 0;
   const heroImage = item.metadata.image;
   const heroImageAlt = item.metadata.imageAlt || `Cover image for ${item.metadata.title}`;
@@ -93,7 +91,7 @@ export function ArticleLayout({ item, section, schema, backLink }: ArticleLayout
           <h1 class="article-title">{item.metadata.title}</h1>
 
           <div class="article-meta">
-            {schema.showDate && item.metadata.date && (
+            {item.metadata.date && (
               <span class="article-date">{formatDate(item.metadata.date)}</span>
             )}
             {item.metadata.updated && item.metadata.updated !== item.metadata.date && (
@@ -101,20 +99,13 @@ export function ArticleLayout({ item, section, schema, backLink }: ArticleLayout
                 (Updated: {formatDate(item.metadata.updated as string)})
               </span>
             )}
-            {schema.showAuthor && item.metadata.author && (
+            {item.metadata.author && (
               <span class="article-author">by {item.metadata.author}</span>
             )}
           </div>
 
           <Verdict metadata={item.metadata} />
 
-          {schema.showTags && item.metadata.tags && (
-            <div class="article-tags">
-              {(item.metadata.tags as string[]).map(tag => (
-                <span class="tag">{tag}</span>
-              ))}
-            </div>
-          )}
         </header>
 
         <div class="post-content">{raw(item.html)}</div>
