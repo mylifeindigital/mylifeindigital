@@ -12,8 +12,6 @@
     "build": "npm run build --workspaces",
     "build:utils": "npm run build --workspace=ts-core-utils",
     "build:web": "npm run build --workspace=web",
-    "compare:preview-parity": "npm run compare:preview-parity --workspace=web",
-    "preview-worker:poc": "npm run preview-worker:poc --workspace=web",
     "new-content": "tsx scripts/new-content.ts",
     "test": "npm run test:scripts && npm run test:web",
     "test:scripts": "tsx --test scripts/content/*.test.ts web/scripts/utils/*.test.ts",

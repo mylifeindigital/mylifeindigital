@@ -4,6 +4,16 @@ All notable changes to the web app will be documented in this file.
 
 
 
+## 0.16.1 — 2026-12-13
+
+### Removed
+
+- **Leftovers that no longer serve the site** (#82). Nothing changes for visitors.
+  - The browser preview spike: `src/utils/pipeline/browser-preview.ts`, `src/workers/preview-worker.ts`, `scripts/compare-preview-parity.ts`, `scripts/run-preview-worker-poc.ts`, and the `compare:preview-parity` and `preview-worker:poc` scripts here and at the root. It was kept for the content operations app, which is no longer the direction (#83).
+  - The `npm` and `install` packages from `dependencies` (added by accident) and `esbuild` from `devDependencies` (only the spike used it; wrangler brings its own).
+  - The `dev:node` script, which pointed at a `src/index.node.ts` that does not exist.
+  - The `IMAGES_BUCKET` R2 binding from `wrangler.toml`. The Worker never read it; pictures are served from `images.mylifeindigital.co.za`, and the bucket itself stays.
+
 ## 0.16.0 — 2026-12-13
 
 ### Added
