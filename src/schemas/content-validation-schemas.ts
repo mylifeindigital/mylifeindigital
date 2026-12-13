@@ -1,11 +1,9 @@
 /**
- * Content validation schemas (CR-013).
+ * Content validation schemas (CR-013): the content checks.
  *
- * Deliberately separate from `content-schemas.ts`, which describes how a
- * section is *rendered*. The two look similar and are not: `showDate: false`
- * means "do not render a date", not "a date is not required". Deriving
- * requirements from display flags would let a purely cosmetic edit switch a
- * validation rule off, so validity is declared here and independently.
+ * These are the only schemas left (#82). Rendering has no per-section schema:
+ * every note and page renders through one `Article` component. The checks
+ * report warnings; they never block a build.
  *
  * Every content container extends `baseContentSchema`, so there is a floor
  * nothing publishes below, and containers differ freely above it.
@@ -85,12 +83,9 @@ export const contentValidationSchemas: Record<string, ContentSchema> = {
 /**
  * The schema a container is held to.
  *
- * An undeclared container gets the base alone. This is deliberately unlike
- * `getSchemaForSection`, which falls back to the `posts` *display* schema:
- * inheriting posts' display defaults renders a new section plausibly, but
- * inheriting posts' *rules* would demand an author from a section that has no
- * such concept. Own-property lookup, because the container name comes from a
- * directory on disk.
+ * An undeclared container (such as `pages`) gets the base alone: a title,
+ * and well-formed optional fields. Own-property lookup, because the container
+ * name comes from a directory on disk.
  */
 export function getValidationSchema(container: string): ContentSchema {
     return Object.hasOwn(contentValidationSchemas, container)

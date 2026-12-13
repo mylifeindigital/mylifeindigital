@@ -4,6 +4,18 @@ All notable changes to My Life In Digital: the site, its build and deployment, a
 
 
 
+## 0.18.0 — 2026-12-13
+
+### Changed
+
+- **One shape for every note and page** (#82). The display schemas (`src/schemas/content-schemas.ts`) and the layout registry (`src/components/layouts/`) are gone. Every post and the About page render through one component, `src/components/Article.tsx`: title, then date, update date and author when the front matter has them, then the verdict badge, then the text. This is exactly what posts and About already showed, so nothing changes for visitors.
+- The `layout:` front matter override and the `data-theme` body attribute are gone with the schemas. With one schema declared, `layout:` could only ever pick the posts look, and no stylesheet read `data-theme`.
+- The content checks (`content-validation-schemas.ts`) stay as they were: a post needs a title and a date, and every check only warns.
+
+### Added
+
+- `Article.test.tsx`: a title-and-date note renders, an author and verdict show when given, and tags never show.
+
 ## 0.17.0 — 2026-12-13
 
 ### Changed

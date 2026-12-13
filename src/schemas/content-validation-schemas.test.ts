@@ -47,9 +47,8 @@ describe('schema lookup', () => {
     });
 
     it('falls back to the base alone for an undeclared container', () => {
-        // Deliberately unlike getSchemaForSection, which falls back to the posts
-        // display schema. Inheriting posts' rules would demand an author from a
-        // section that has no such concept.
+        // Inheriting posts' rules would demand a date from a section that has
+        // no such concept.
         const schema = getValidationSchema('recipes');
 
         assert.equal(schema, baseContentSchema);
@@ -58,7 +57,7 @@ describe('schema lookup', () => {
 
     it('resists prototype pollution in the container name', () => {
         // The container name is a directory on disk, so the lookup is indexed by
-        // an untrusted string -- the same hazard CR-023 found in getSchemaForContent.
+        // an untrusted string (the hazard CR-023 found in the old display schemas).
         for (const name of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
             assert.equal(getValidationSchema(name), baseContentSchema, `${name} must not resolve`);
         }
