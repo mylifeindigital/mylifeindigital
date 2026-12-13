@@ -22,7 +22,7 @@ repository-root `.env` (see `.env.example`):
 CONTENT_DIR=../mylifeindigital.content/content
 ```
 
-All content tooling (`build:posts`, `new-content`, `update-date`) resolves the content directory through
+The content build (`build:posts`) resolves the content directory through
 `scripts/content/content-dir.ts` (CR-021).
 
 ## Deployment

@@ -4,6 +4,12 @@ Repository-level changes for `mylifeindigital`. Web app release changes are trac
 
 ## 2026-12-13
 
+### Removed
+
+- **The VS Code era authoring tools** (#82). Notes now start from a Claude conversation ("post this"), so `npm run new-content`, `npm run update-date`, their templates (`scripts/templates/`) and helpers (`generate-content.ts`, `template-registry.ts`) are gone. `scripts/content/content-dir.ts`, which the build uses, stays.
+- **`experiments/ts-core-utils`** and the `experiments/` workspace. Nothing imported it.
+- **`ideas/` and the idea-loop skill** (`.agents/skills/idea-loop/`, `.claude/skills/idea-loop`). The Ideas doc replaced them on 2026-11-23; `own-agent-harness.md` moved there as an idea first.
+
 ### Changed
 
 - `AGENTS.md` and the content-pipeline wiki page drop the image generation instructions (#82), and `image-log.json` moved to `docs/archive/`.

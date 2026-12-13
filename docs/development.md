@@ -34,9 +34,8 @@ content repository is the single source of truth for what has been written.
 
 ```
 /web              → Cloudflare Workers site (Hono + TypeScript)
-/scripts          → Root content tooling (new-content, update-date)
+/scripts          → content-dir.ts: where the build finds the content checkout
 /content          → Placeholder only — publishable Markdown lives in mylifeindigital.content
-/experiments      → Isolated technical explorations (ts-core-utils)
 /docs             → Git-backed LLM wiki for non-published repository knowledge
 /change-requests  → Archive of the old CR-xxx requests; new work is GitHub issues
 /.github          → Pull-request validation and the single production deployment workflow
@@ -98,11 +97,10 @@ When adding package-specific dependencies, target the workspace explicitly:
 
 ```bash
 npm install <package> --workspace=web
-npm install <package> --workspace=ts-core-utils
 ```
 
-Avoid package-local installs inside `web` or `experiments/ts-core-utils`; update
-dependencies through the workspace commands above so the root
+Avoid package-local installs inside `web`; update
+dependencies through the workspace command above so the root
 `package-lock.json` stays in sync — it is the only lockfile. A second one used
 to live in `web/` for Cloudflare builds that treated `web` as the project root;
 that build path is gone (`CR-025`), and one lockfile cannot drift from itself.
@@ -147,30 +145,11 @@ after a rebuild.
 
 ## Content Authoring
 
-VS Code is the authoring tool for Markdown today, in the same workspace as the
-code. The focused Electron content operations app (`CR-005`, `CR-006`) is future
-tooling and is not required for normal authoring.
-
-Draft creation runs from this repository but writes into the resolved content
-directory — that is, into your `mylifeindigital.content` checkout:
-
-```bash
-npm run new-content -- --type post --title "My New Post"
-npm run new-content -- --type about --title "About"
-npm run update-date                 # interactive picker over the content directory
-```
-
-The post template writes title-slugged drafts to `posts/`, the About template
-writes `pages/about.md`, and generated files default to `draft: true`. Each tool
-prints the content directory it resolved and where that path came from, so it is
-always clear which checkout you are writing to.
-
-`update-date` also takes an explicit file, resolved against your current
-directory rather than the content root:
-
-```bash
-npm run update-date -- ../mylifeindigital.content/content/posts/my-post.md
-```
+Notes are written in a Claude conversation: say "post this" and Claude writes
+the note (front matter is only `title` and `date`) and opens a pull request on
+`mylifeindigital.content`. Merging it deploys the site. Editing a file in the
+content checkout by hand works too; there are no draft or date scripts any more
+(removed in #82).
 
 ### Update dates
 
