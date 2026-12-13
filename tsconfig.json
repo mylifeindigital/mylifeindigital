@@ -12,5 +12,5 @@
     "noEmit": true
   },
   "include": ["scripts/**/*"],
-  "exclude": ["node_modules", "web", "experiments"]
+  "exclude": ["node_modules", "web"]
 }

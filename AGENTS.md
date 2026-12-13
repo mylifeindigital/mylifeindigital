@@ -21,11 +21,9 @@ Local work assumes sibling checkouts under one parent directory. A VS Code works
 
 - `web/` - Main Cloudflare Workers web app using Hono and TypeScript.
 - `content/` - Placeholder only (see `content/README.md`). Publishable Markdown lives in `mylifeindigital.content`, resolved through `CONTENT_DIR`. A leftover `stories/` folder inside it is output from the retired story sync. Delete it, because the section loader builds every directory it finds.
-- `experiments/` - Isolated technical explorations, including the `ts-core-utils` workspace.
-- `scripts/` - Root-level utilities such as draft creation and date updates.
+- `scripts/` - `scripts/content/content-dir.ts`, which tells the build where the content checkout is.
 - `docs/` - Git-backed LLM wiki for non-published repository knowledge, with raw sources in `docs/raw/` and maintained pages in `docs/wiki/`. `docs/development.md` holds local setup, build and deployment notes.
 - `change-requests/` - Read-only archive of the old `CR-xxx` change requests. New work is tracked in GitHub issues (see Issues and the Board).
-- `ideas/` - Technology ideas under exploration, one file per idea, explored in feedback rounds until parked, abandoned, or built (CR-038). Private thinking, not publishable content.
 
 ## Commands
 
@@ -43,10 +41,6 @@ cd web && npm run dev
 npm run build
 npm run build:web
 cd web && npm run build:posts
-
-# Content utilities
-npm run new-content -- --type post --title "My New Post"
-npm run update-date
 
 # Checks
 npm test                      # both suites: root scripts and web
@@ -112,7 +106,7 @@ What blocks a deploy today: dependency install, `typecheck:scripts`, `test:scrip
 - Prefer project-local types, schemas, utilities, and service patterns before introducing new abstractions.
 - Treat external data as a trust boundary. Validate or narrow request input, environment bindings, API responses, frontmatter, and admin-facing data before relying on it.
 - Keep async control flow explicit. Await or return promises intentionally, handle failures at the appropriate boundary, and clean up resources or timeouts where the change introduces them.
-- Runtime code under `web/src/` must remain compatible with the Cloudflare Worker deployment model. Keep Node-only assumptions in scripts or experiments unless the existing Worker configuration clearly supports them.
+- Runtime code under `web/src/` must remain compatible with the Cloudflare Worker deployment model. Keep Node-only assumptions in scripts unless the existing Worker configuration clearly supports them.
 - Use npm and the repository's existing workspace scripts. Do not switch package managers or invent alternate command paths when an existing script covers the workflow.
 - Add dependencies deliberately. Prefer existing dependencies or platform APIs where they fit, and verify package compatibility with the relevant runtime before changing package manifests.
 - Scale verification to the risk of the change. Run the smallest relevant existing checks first, broaden verification for shared or user-facing behavior, and state clearly when a relevant check is unavailable or was not run.
@@ -122,7 +116,7 @@ What blocks a deploy today: dependency install, `typecheck:scripts`, `test:scrip
 There is none, and reintroducing one needs a change request. `CR-018` decided that browser-based content editing is removed and that the admin's only future role is read-only operations reporting; `CR-029` carried out the removal.
 
 - The deployed Worker holds no credentials. It renders public content from the generated `posts-data.ts` and nothing else.
-- Authoring is VS Code and the CLI now, and the Electron content operations app later (`CR-005`, `CR-006`). Content reaches the site through Git and `deploy.yml`, never through the Worker.
+- Notes are written in a Claude conversation ("post this") and land as a pull request on `mylifeindigital.content`. Content reaches the site through Git and `deploy.yml`, never through the Worker.
 - Do not add a GitHub token, a Cloudflare Access allowlist, or an OpenAI key to `wrangler.toml` or Worker secrets without a change request stating what runtime need they serve. Build-time credentials belong in `web/scripts/` and the local `.env`.
 - `CR-030` may add a read-only operations console. It reports deployment state and pipeline warnings; it does not read or write content files.
 
@@ -151,16 +145,11 @@ When a user asks to ingest a note into the wiki, query the docs wiki, or lint/ma
 
 ## Ideas
 
-Use `ideas/` to capture technology ideas and explore them with feedback (CR-038). `ideas/README.md` defines the lifecycle and its boundaries with `docs/`, GitHub issues, and `experiments/`.
-
-- `.agents/skills/idea-loop/SKILL.md` is the repo-local skill. `.claude/skills/idea-loop` is a symlink to it, so Claude Code discovers it directly. Edit only the canonical copy.
-- Use it when the user captures an idea, asks for feedback on one, asks whether an idea is worth an experiment, records a verdict, or asks what to focus on next.
-- Feedback rounds end in a recommendation: experiment, another round, park, or abandon. "My understanding" may be drafted from conversation, but it stays marked as drafted until the user confirms it.
-- Ideas are never published from `ideas/`. A solved problem reaches the site only as content in `mylifeindigital.content`.
+Ideas live in the owner's Ideas doc (a Claude Doc), not in this repository. Only an idea with a yes verdict becomes a GitHub issue. The `ideas/` folder and the idea-loop skill were retired in #82; their history is in git.
 
 ## Git Workflow
 
-Use one branch per issue by default. Branch names should be scoped and readable, for example `codex/76-idea-loop-first-idea`. For small docs-only or maintenance changes that do not need an issue, use a scoped branch such as `codex/docs-agent-guidance` or `codex/fix-build-posts`.
+Use one branch per issue by default. Branch names should be scoped and readable, for example `codex/82-hono-tidy-up`. For small docs-only or maintenance changes that do not need an issue, use a scoped branch such as `codex/docs-agent-guidance` or `codex/fix-build-posts`.
 
 Commit at meaningful checkpoints rather than after every small edit or only at the end. A good rhythm is one commit for planning, one or more commits for implementation, and a final commit for validation, changelog, and version updates when applicable.
 
