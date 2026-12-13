@@ -10,7 +10,7 @@
  * that populates the metadata it reads.
  *
  * No image processor appears here, or anywhere in a build: image URLs are
- * frontmatter, written by `npm run generate:images` (CR-034).
+ * plain frontmatter (CR-034).
  */
 
 import assert from 'node:assert/strict';

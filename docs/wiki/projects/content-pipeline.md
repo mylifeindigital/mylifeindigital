@@ -17,12 +17,12 @@ Three kinds of state exist around the pipeline, and `CR-014` settled which of th
 | --- | --- | --- | --- |
 | Authored Markdown | `mylifeindigital.content` | yes | canonical, human-written, reviewable as content |
 | Generated TypeScript data | `web/src/utils/posts-data.ts` | no | a pure function of the Markdown, rebuilt on every deploy; committing it would create merge noise and a second source of truth |
-| Generated image state | image URLs in content frontmatter; `web/scripts/image-log.json` | yes | neither is reproducible — see below |
+| Generated image state | image URLs in content frontmatter; `docs/archive/image-log.json` | yes | neither is reproducible — see below |
 
-Image state is the interesting case because it splits across both repositories:
+Image state is the interesting case because it splits across both repositories. Since #90 notes get no generated pictures, and #82 removed the generator; what follows describes the pictures that already exist.
 
-- **The URL lives in content frontmatter** (`image`, `imageMobile`, `imageAlt`), written back by `generate:images` at generation time and committed alongside the post. This is the only image state any build or page reads. `CR-034` established it after the previous arrangement — a URL held only in a build-time cache — left the site with no hero images for eight days.
-- **The provenance lives in `web/scripts/image-log.json`**, an append-only array of what was generated, when, and from which prompt. Nothing reads it. It is committed because a generated image is not a function of its source: the model is non-deterministic, the call costs money, and the result is an object in an R2 bucket. Rebuilding it is impossible in the way rebuilding `posts-data.ts` is trivial.
+- **The URL lives in content frontmatter** (`image`, `imageMobile`, `imageAlt`), written back by the image generator at generation time and committed alongside the post. This is the only image state any build or page reads. `CR-034` established it after the previous arrangement — a URL held only in a build-time cache — left the site with no hero images for eight days.
+- **The provenance lives in `docs/archive/image-log.json`**, an append-only array of what was generated, when, and from which prompt. Nothing reads it. It is committed because a generated image is not a function of its source: the model is non-deterministic, the call costs money, and the result is an object in an R2 bucket. Rebuilding it is impossible in the way rebuilding `posts-data.ts` is trivial.
 
 Rollback does not depend on any of this. Deployment redeploys known-good SHAs across both repositories (`CR-019`), which is why no build output needs committing for recovery.
 
