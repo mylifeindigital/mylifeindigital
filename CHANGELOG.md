@@ -4,6 +4,16 @@ All notable changes to My Life In Digital: the site, its build and deployment, a
 
 
 
+## 0.20.0 — 2026-12-13
+
+### Changed
+
+- **Notes are a dated list** (#90). The homepage and section pages list notes as rows of date, title, verdict and one line, instead of a grid of picture cards. Lists show no pictures, tags or section labels; a picture a note already has still shows on the note's own page. `PostCard` has tests now.
+
+### Decided
+
+- Notes get no generated pictures (Fredrik, #90). `image:` is only for a picture that already exists.
+
 ## 0.19.0 — 2026-12-13
 
 ### Added

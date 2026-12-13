@@ -159,9 +159,11 @@ why: "One line on why" # optional: shown next to the verdict
 Your markdown content here...
 ```
 
-`author`, `tags` and a hero `image` are optional too. A post with a `verdict`
-shows a small badge on its card and its page; any other word is reported by the
-content checks and not shown.
+`author`, `tags` and a hero `image` are optional too. Notes get no generated
+pictures (#90): use `image` only for a picture that already exists. It shows on
+the note's own page; lists of notes show no pictures or tags. A post with a
+`verdict` shows a small badge in the list and on its page; any other word is
+reported by the content checks and not shown.
 
 ### Update dates
 
