@@ -2,6 +2,13 @@
 
 Repository-level changes for `mylifeindigital`. Web app release changes are tracked separately in `web/CHANGELOG.md`.
 
+## 2026-12-13
+
+### Changed
+
+- The root `README.md`, which is also the GitHub profile page, is rewritten as a short front page for My Life In Digital: what it is for, outcomes first (the Golden Valley stories and the site's ideas with verdicts), and how the work is done (#80). The Technical Growth Log sections (Current Focus, Active Workstreams, milestones, philosophy) and the `story-crafter` link are gone.
+- Setup, build, authoring and deployment notes moved from `README.md` to `docs/development.md`, mostly unchanged. `AGENTS.md`, `docs/README.md` and `content/README.md` point there.
+
 ## 2026-11-21
 
 ### Changed

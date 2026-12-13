@@ -8,6 +8,8 @@ The wiki has three layers:
 - `wiki/` contains LLM-maintained pages compiled from raw sources and follow-up conversations.
 - `WIKI.md` defines the workflow agents should follow when ingesting, querying, or maintaining the wiki.
 
+Setting up, building or deploying the site? See [development.md](./development.md).
+
 Start with [wiki/index.md](./wiki/index.md) when browsing the compiled knowledge. Start with [WIKI.md](./WIKI.md) when acting as a wiki maintainer.
 
 ## Common Workflows

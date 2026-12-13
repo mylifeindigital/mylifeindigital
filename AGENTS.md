@@ -23,13 +23,13 @@ Local work assumes sibling checkouts under one parent directory. A VS Code works
 - `content/` - Placeholder only (see `content/README.md`). Publishable Markdown lives in `mylifeindigital.content`, resolved through `CONTENT_DIR`. A leftover `stories/` folder inside it is output from the retired story sync. Delete it, because the section loader builds every directory it finds.
 - `experiments/` - Isolated technical explorations, including the `ts-core-utils` workspace.
 - `scripts/` - Root-level utilities such as draft creation and date updates.
-- `docs/` - Git-backed LLM wiki for non-published repository knowledge, with raw sources in `docs/raw/` and maintained pages in `docs/wiki/`.
+- `docs/` - Git-backed LLM wiki for non-published repository knowledge, with raw sources in `docs/raw/` and maintained pages in `docs/wiki/`. `docs/development.md` holds local setup, build and deployment notes.
 - `change-requests/` - Read-only archive of the old `CR-xxx` change requests. New work is tracked in GitHub issues (see Issues and the Board).
 - `ideas/` - Technology ideas under exploration, one file per idea, explored in feedback rounds until parked, abandoned, or built (CR-038). Private thinking, not publishable content.
 
 ## Commands
 
-Run commands from the repo root unless the command says otherwise.
+Run commands from the repo root unless the command says otherwise. The longer setup, build and deployment notes are in `docs/development.md`; the root `README.md` is the public front page and says only what the project is for.
 
 ```bash
 # Local setup (once)
