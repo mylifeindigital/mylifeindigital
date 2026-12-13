@@ -9,6 +9,7 @@
 import { raw } from 'hono/html';
 import type { ContentItem, Section, TocEntry } from '../../utils/markdown.js';
 import type { DisplaySchema } from '../../schemas/content-schemas.js';
+import { Verdict } from '../Verdict.js';
 
 interface ArticleLayoutProps {
   item: ContentItem;
@@ -104,6 +105,8 @@ export function ArticleLayout({ item, section, schema, backLink }: ArticleLayout
               <span class="article-author">by {item.metadata.author}</span>
             )}
           </div>
+
+          <Verdict metadata={item.metadata} />
 
           {schema.showTags && item.metadata.tags && (
             <div class="article-tags">

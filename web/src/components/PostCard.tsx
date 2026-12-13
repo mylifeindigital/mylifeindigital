@@ -1,31 +1,19 @@
 import type { ContentItem } from '../utils/markdown.js';
+import { Verdict } from './Verdict.js';
 
 interface PostCardProps {
     item: ContentItem;
 }
 
 /**
- * Generate a consistent gradient based on section and slug for fallback images.
- */
-function getGradientColors(section: string, slug: string): { from: string; to: string } {
-    // Use section to determine gradient direction/style
-    const gradients: Record<string, { from: string; to: string }> = {
-        'posts': { from: '#7c3aed', to: '#00d4ff' },
-    };
-    
-    return gradients[section] || { from: '#7c3aed', to: '#00d4ff' };
-}
-
-/**
  * Post card component for displaying content items in a grid.
- * Shows image thumbnail or gradient fallback, title, description, date, and section badge.
+ * Shows the image thumbnail when there is one, then title, description, date, and section badge.
  */
 export function PostCard({ item }: PostCardProps) {
     const { slug, section, metadata } = item;
     const { title, description, date, image, tags } = metadata;
     const href = `/${section}/${slug}`;
     
-    const gradientColors = getGradientColors(section, slug);
     const hasImage = !!image;
     
     // Format section name for display
@@ -37,28 +25,20 @@ export function PostCard({ item }: PostCardProps) {
     return (
         <article class="post-card-item">
             <a href={href} class="post-card-link">
-                <div class="post-card-image-wrapper">
-                    {hasImage ? (
-                        <img 
-                            src={image} 
-                            alt={title} 
+                {/* A note without a picture gets no placeholder: notes are the
+                    main content (#79), and a gradient block per card pushed
+                    every verdict off a phone's first screen (#77). */}
+                {hasImage && (
+                    <div class="post-card-image-wrapper">
+                        <img
+                            src={image}
+                            alt={title}
                             class="post-card-image"
                             loading="lazy"
                         />
-                    ) : (
-                        <div 
-                            class="post-card-fallback"
-                            style={`background: linear-gradient(135deg, ${gradientColors.from} 0%, ${gradientColors.to} 100%);`}
-                        >
-                            <span class="post-card-fallback-icon">
-                                <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor" opacity="0.3">
-                                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
-                                </svg>
-                            </span>
-                        </div>
-                    )}
-                </div>
-                
+                    </div>
+                )}
+
                 <div class="post-card-content">
                     <div class="post-card-meta">
                         <span class={`post-card-section section-${section}`}>{sectionLabel}</span>
@@ -74,6 +54,8 @@ export function PostCard({ item }: PostCardProps) {
                     </div>
                     
                     <h3 class="post-card-title">{title}</h3>
+
+                    <Verdict metadata={metadata} />
                     
                     {description && (
                         <p class="post-card-description">{description}</p>

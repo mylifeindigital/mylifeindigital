@@ -4,6 +4,21 @@ All notable changes to the web app will be documented in this file.
 
 
 
+## 0.16.0 — 2026-12-13
+
+### Added
+
+- **A post can say where its idea stands** (#77). Two optional front matter fields: `verdict:` (`yes`, `no`, `later` or `done`, the Ideas doc's words) and `why:` (one line). Cards and post pages show a small *Verdict: no* badge with the reason beside it. Posts without them look as before. Any other verdict word is reported by the content checks (a warning, like every content check) and never shown.
+
+### Changed
+
+- **The homepage says what the site is for and lists recent notes** (#77, #79). The hero slider is gone; the top is the purpose line, *A personal record of chipping away at ideas with technology.*, then the twelve newest pieces in date order with their verdicts, then a link to all posts. `heroSection` front matter is now ignored.
+- **A card without a picture has no placeholder.** The gradient block is gone, so notes stay short and a verdict shows on a phone's first screen.
+
+### Removed
+
+- `HeroSlider` and its styles, the static hero's "Read Featured Post" button, and the card gradient fallback.
+
 ## 0.15.0 — 2026-12-06
 
 ### Removed

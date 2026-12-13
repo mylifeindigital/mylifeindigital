@@ -20,6 +20,8 @@ export interface FieldRule {
     type?: FieldType;
     /** A string must not be blank; an array must not be empty. */
     nonEmpty?: boolean;
+    /** A string must be exactly one of these words. */
+    oneOf?: readonly string[];
 }
 
 export interface ContentSchema {
@@ -38,6 +40,17 @@ export function extend(base: ContentSchema, fields: Record<string, FieldRule>): 
 }
 
 /**
+ * The verdict words a post can carry (#77). They are the Ideas doc's own
+ * words, so a post and the idea it came from never disagree on wording.
+ */
+export const VERDICTS = ['yes', 'no', 'later', 'done'] as const;
+export type Verdict = (typeof VERDICTS)[number];
+
+export function isVerdict(value: unknown): value is Verdict {
+    return typeof value === 'string' && (VERDICTS as readonly string[]).includes(value);
+}
+
+/**
  * What every content container must satisfy, whatever else it declares.
  */
 export const baseContentSchema: ContentSchema = {
@@ -49,12 +62,16 @@ export const baseContentSchema: ContentSchema = {
         draft: { type: 'boolean' },
         // Optional at the base. Containers that show a date require it below.
         date: { type: 'date' },
+        // Where the idea behind a piece stands (#77). Both optional; `why`
+        // is the one-line reason shown next to the verdict.
+        verdict: { type: 'string', oneOf: VERDICTS },
+        why: { type: 'string', nonEmpty: true },
     },
 };
 
 export const contentValidationSchemas: Record<string, ContentSchema> = {
     // A post is a short dated note: a title and a date are all it needs (#85).
-    // Everything else (author, hero image, tags, idea/verdict) is optional;
+    // Everything else (author, hero image, tags, verdict/why) is optional;
     // an author, when given, must still be a real name and not blank.
     posts: extend(baseContentSchema, {
         date: { required: true, type: 'date' },
