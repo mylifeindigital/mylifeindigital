@@ -1,0 +1,91 @@
+# Note previews (#98). Builds the site with a content pull request's Markdown
+# and uploads it as a Worker *version* that is never deployed: production keeps
+# serving what Deploy last shipped, and the version gets its own preview URL on
+# workers.dev (`<version prefix>-mylifeindigital-web.<subdomain>.workers.dev`).
+#
+# Requested by mylifeindigital.content's preview.yml on every content pull
+# request (repository_dispatch, type preview-content). That workflow finds this
+# run by its name, waits for it, reads the URL from the "Preview URL" notice
+# below and comments it on the pull request.
+#
+# Decisions (#98): no Cloudflare Access; the version URL is hard to guess, so no
+# readable alias is used. Preview hosts send X-Robots-Tag: noindex
+# (src/middleware/noindex.ts). This workflow never runs `wrangler deploy`.
+
+name: Preview
+
+run-name: Preview ${{ github.event.client_payload.request_id || inputs.request_id }}
+
+on:
+  repository_dispatch:
+    types: [preview-content]
+  workflow_dispatch:
+    inputs:
+      content_ref:
+        description: "mylifeindigital.content ref to preview"
+        required: true
+      request_id:
+        description: "Name for this run (the content workflow looks it up)"
+        required: false
+        default: "manual"
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Upload preview version
+    runs-on: ubuntu-latest
+    env:
+      CONTENT_REF: ${{ github.event.client_payload.content_ref || inputs.content_ref }}
+      PR_NUMBER: ${{ github.event.client_payload.pr || '' }}
+    steps:
+      - name: Check out application repository (main)
+        uses: actions/checkout@v5
+
+      - name: Check out content repository at the pull request's commit
+        uses: actions/checkout@v5
+        with:
+          repository: mylifeindigital/mylifeindigital.content
+          ref: ${{ env.CONTENT_REF }}
+          path: content-repo
+          token: ${{ secrets.CONTENT_CHECKOUT_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Generate content data (posts-data.ts)
+        env:
+          CONTENT_DIR: ${{ github.workspace }}/content-repo/content
+        run: |
+          export BUILD_APP_SHA="$(git rev-parse HEAD)"
+          export BUILD_CONTENT_SHA="$(git -C content-repo rev-parse HEAD)"
+          npm run build:posts
+
+      - name: Upload version (not deployed)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          message="Preview of content ${CONTENT_REF:0:7}${PR_NUMBER:+ (PR #$PR_NUMBER)}"
+          npx wrangler versions upload --message "$message" | tee upload.log
+          url="$(grep -oE 'https://[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev' upload.log | head -n 1)"
+          if [ -z "$url" ]; then
+            echo "::error::No preview URL in the upload output. Is preview_urls enabled, and does the account have a workers.dev subdomain?"
+            exit 1
+          fi
+          echo "::notice title=Preview URL::$url"
+          {
+            echo "## Note preview"
+            echo ""
+            echo "$url"
+            echo ""
+            echo "Content \`${CONTENT_REF}\`${PR_NUMBER:+, pull request #$PR_NUMBER}. Not deployed; production is unchanged."
+          } >> "$GITHUB_STEP_SUMMARY"

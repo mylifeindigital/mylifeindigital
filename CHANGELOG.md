@@ -4,6 +4,18 @@ All notable changes to My Life In Digital: the site, its build and deployment, a
 
 
 
+## 0.19.0 — 2026-12-13
+
+### Added
+
+- **Note previews** (#98). Every content pull request gets a link to the site as it will look with that change, before merging. `.github/workflows/preview.yml` builds the site with the pull request's content and runs `wrangler versions upload`, which uploads a version without deploying it. Production is untouched. The version's preview URL (`<version prefix>-mylifeindigital-web.<subdomain>.workers.dev`) is commented on the pull request by the content repository's own preview workflow.
+- `preview_urls = true` in `wrangler.toml`. `workers_dev` stays `false`, so production is still served only from the custom domain.
+- Preview hosts (`*.workers.dev`) answer with `X-Robots-Tag: noindex` (`src/middleware/noindex.ts`, with tests), so previews stay out of search results. Production responses are unchanged.
+
+### Decided
+
+- No Cloudflare Access on previews (Fredrik, #98). The version URL is hard to guess, so no readable `pr-<n>` alias is used. That also means no Wrangler 4 upgrade: version preview URLs work from Wrangler 3.74.
+
 ## 0.18.0 — 2026-12-13
 
 ### Changed
