@@ -2,9 +2,9 @@
 
 A personal record of chipping away at ideas with technology.
 
-I have a regular day job, and along the way I form perspectives: on
-technology, on how things get built, on how I work. This is where I write them
-down and try them out, one small step at a time. The site is for me. If someone
+Along the way I form perspectives: on technology, on how things get built, on
+how I work. This is where I write them down and try them out, one small step at
+a time. The site is for me. If someone
 reads something here and thinks "that's worth exploring", that's a bonus.
 
 Be wrong till you are right.
